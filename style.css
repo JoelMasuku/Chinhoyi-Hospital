@@ -1,0 +1,185 @@
+/* style.css - Global styles for Biomedical Equipment Maintenance System */
+
+:root{
+  --accent:#4FC3F7;
+  --bg:#0e0e0e;
+  --panel: rgba(255,255,255,0.04);
+  --muted: rgba(255,255,255,0.6);
+  --glass: rgba(255,255,255,0.03);
+  --danger: #e74c3c;
+  --success: #4FC3F7;
+  font-family: 'Poppins', sans-serif;
+  --radius: 12px;
+}
+
+*{box-sizing:border-box}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-image: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)), url('images/wp12086613-operating-room-wallpapers.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: center;
+  font-family: 'Poppins', sans-serif;
+  color:rgb(203, 196, 196);
+}
+
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 28px;
+  border-bottom: 1px solid rgba(79,195,247,0.15);
+}
+
+.header .brand {
+  color:var(--accent);
+  font-size:20px;
+  font-weight:700
+}
+
+.header .nav {
+  display:flex;
+  gap:12px;
+  align-items:center
+}
+
+.container {
+  width:92%;
+  margin:22px auto;
+  max-width:1200px;
+}
+
+.panel {
+  background:var(--panel);
+  border-radius:var(--radius);
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+
+.row {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center
+}
+
+.input,
+input[type="text"],
+input[type="number"],
+select {
+  background:#111;
+  border:none;
+  color:var(--accent);
+  padding:12px;
+  border-radius:10px;
+  min-width:160px;
+}
+
+label {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.btn {
+  padding:10px 14px;
+  border-radius:10px;
+  border:none;
+  background:var(--accent);
+  color:black;
+  font-family:'Poppins',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:opacity 0.15s;
+}
+
+.btn:hover { opacity:0.85; }
+
+.btn.secondary {
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.06);
+  color:var(--muted);
+}
+
+.btn.danger {
+  background:var(--danger);
+  color:white;
+}
+
+.btn.small {
+  padding:6px 10px;
+  font-size:13px;
+}
+
+.card {
+  background:var(--glass);
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:10px;
+}
+
+.badge {
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:13px;
+  font-weight:600;
+  display:inline-block;
+}
+
+.badge.pending  { background:rgba(255,255,255,0.07); color:#ccc; }
+.badge.accepted { background:#4FC3F7; color:#000; }
+.badge.rejected { background:#e53935; color:#fff; }
+
+.layout {
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:18px;
+  align-items:start;
+}
+
+.sidebar {
+  height:calc(100vh - 120px);
+  overflow:auto;
+  padding:12px;
+}
+
+.hospital-item {
+  padding:10px;
+  border-radius:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+}
+
+.hospital-item:hover { background:rgba(255,255,255,0.02); }
+.hospital-item.active { background:rgba(79,195,247,0.15); border-left:4px solid var(--accent); }
+
+.table { width:100%; border-collapse:collapse; margin-top:8px; }
+.table th, .table td { text-align:left; padding:10px; border-bottom:1px solid rgba(255,255,255,0.03); }
+.table th { color:var(--accent); }
+
+.note { color:var(--muted); font-size:13px; margin-top:8px; }
+
+.chat-box { height:250px; overflow-y:auto; background:#0f0f0f; padding:10px; border-radius:8px; margin:10px 0; }
+.chat-input { display:flex; gap:8px; }
+.chat-input input { flex:1; padding:10px; border-radius:6px; border:none; }
+.x-msg { padding:6px 10px; margin-bottom:6px; border-radius:6px; font-size:14px; }
+.x-msg.admin    { background:#4FC3F7; color:#000; text-align:right; }
+.x-msg.hospital { background:#222; color:#fff; }
+
+@media (max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  .sidebar { height:auto; order:2; }
+  .container { width:96%; }
+  .row { flex-direction:column; align-items:stretch; }
+  .input { width:100%; }
+}

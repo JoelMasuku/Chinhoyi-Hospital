@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BME — Chief Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="db.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;overflow:hidden;background-color:transparent;}
+.app{display:flex;height:100vh;flex-direction:column;}
+.top-header{display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:rgba(0,0,0,0.70);border-bottom:1px solid rgba(255,193,7,0.25);flex-shrink:0;}
+.brand{color:#FFC107;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.chief-badge{background:rgba(255,193,7,0.15);color:#FFC107;font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;border:1px solid rgba(255,193,7,0.3);display:flex;align-items:center;gap:6px;}
+.hdr-right{display:flex;align-items:center;gap:14px;}
+.chief-chip .uname{color:#FFC107;font-size:13px;font-weight:600;text-align:right;}
+.chief-chip .urole{color:rgba(255,255,255,0.5);font-size:11px;text-align:right;}
+.logout-btn{background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);padding:7px 14px;border-radius:8px;cursor:pointer;font-family:'Poppins',sans-serif;font-size:12px;display:flex;align-items:center;gap:7px;transition:all 0.15s;}
+.logout-btn:hover{border-color:#e74c3c;color:#e74c3c;}
+.body-wrap{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:235px;flex-shrink:0;background:rgba(0,0,0,0.55);border-right:1px solid rgba(255,193,7,0.12);padding:16px 0;display:flex;flex-direction:column;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;font-size:13px;cursor:pointer;color:rgba(255,255,255,0.5);border-left:3px solid transparent;transition:all 0.15s;}
+.nav-item:hover{background:rgba(255,193,7,0.06);color:#fff;}
+.nav-item.active{color:#FFC107;border-left-color:#FFC107;background:rgba(255,193,7,0.08);font-weight:600;}
+.nav-item i{width:18px;text-align:center;}
+.nav-section{padding:10px 20px 4px;font-size:10px;color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:1px;}
+.sb-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,193,7,0.12);}
+.sb-footer .sf-lbl{font-size:11px;color:rgba(255,255,255,0.4);}
+.sb-footer .sf-name{font-size:13px;color:#FFC107;font-weight:600;margin-top:2px;}
+.sb-footer .sf-role{font-size:11px;color:rgba(255,193,7,0.6);}
+.main-area{flex:1;overflow-y:auto;padding:24px;}
+.page{display:none;}.page.active{display:block;}
+.pg-title{font-size:20px;font-weight:700;color:#FFC107;margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+.pg-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:22px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,193,7,0.12);border-radius:10px;padding:16px;}
+.stat-card .si{font-size:22px;color:#FFC107;margin-bottom:8px;}
+.stat-card .sv{font-size:26px;font-weight:700;color:#fff;}
+.stat-card .sl{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px;}
+.dpanel{background:rgba(255,255,255,0.03);border:1px solid rgba(255,193,7,0.08);border-radius:12px;padding:18px;margin-bottom:18px;}
+.dpanel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.dpanel-head h3{font-size:14px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px;}
+.srch{background:#111;border:1px solid rgba(255,193,7,0.15);color:#FFC107;padding:8px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;outline:none;width:190px;}
+.dtable{width:100%;border-collapse:collapse;font-size:13px;}
+.dtable th{text-align:left;padding:10px 12px;color:#FFC107;border-bottom:1px solid rgba(255,193,7,0.15);font-size:12px;font-weight:600;}
+.dtable td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgb(203,196,196);vertical-align:middle;}
+.dtable tr:hover td{background:rgba(255,193,7,0.04);}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.p-green{background:rgba(79,195,247,0.15);color:#4FC3F7;}.p-amber{background:rgba(255,193,7,0.15);color:#FFC107;}
+.p-red{background:rgba(231,76,60,0.15);color:#e74c3c;}.p-blue{background:rgba(33,150,243,0.15);color:#42A5F5;}
+.p-gray{background:rgba(255,255,255,0.07);color:#aaa;}
+.abtn{padding:5px 12px;border-radius:6px;border:none;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:opacity 0.15s;margin-right:4px;}
+.abtn:hover{opacity:0.8;}
+.ab-ok{background:#4FC3F7;color:#000;}.ab-no{background:#e74c3c;color:#fff;}
+.ab-gold{background:#FFC107;color:#000;}
+.ab-edit{background:rgba(79,195,247,0.15);color:#4FC3F7;border:1px solid rgba(79,195,247,0.3);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:6px;}
+.fg label{font-size:12px;color:rgba(255,255,255,0.5);}
+.finput{background:#111;border:1px solid rgba(255,193,7,0.15);color:#FFC107;padding:10px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;width:100%;}
+.finput:focus{border-color:rgba(255,193,7,0.45);}
+.fg.full{grid-column:1/-1;}
+.ok-msg{display:none;margin-top:14px;padding:12px 16px;background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.3);border-radius:8px;color:#FFC107;font-size:13px;}
+.empty-state{padding:24px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px;}
+.loading-state{padding:24px;text-align:center;color:#FFC107;font-size:13px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.dept-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,193,7,0.1);border-radius:12px;padding:16px;}
+.dept-name{font-size:14px;font-weight:600;color:#FFC107;margin-bottom:12px;}
+.dept-equip-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;color:rgb(203,196,196);}
+.dept-equip-row:last-child{border-bottom:none;}
+.dept-equip-row:hover .row-actions{opacity:1;}
+.row-actions{opacity:0;transition:opacity 0.15s;display:flex;gap:4px;flex-shrink:0;}
+.cnt-have{color:#4FC3F7;font-weight:600;}.cnt-sep{color:rgba(255,255,255,0.2);}.cnt-need{color:#FFC107;font-weight:600;}
+.prog-track{height:5px;background:rgba(255,255,255,0.07);border-radius:99px;overflow:hidden;margin-top:10px;}
+.prog-fill{height:100%;border-radius:99px;background:#FFC107;}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px;margin-top:8px;}
+.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.tech-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,193,7,0.1);border-radius:10px;padding:16px;}
+.tc-avatar{width:42px;height:42px;border-radius:50%;background:rgba(255,193,7,0.15);border:2px solid rgba(255,193,7,0.3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#FFC107;margin-bottom:10px;}
+.tc-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:3px;}
+.tc-role{font-size:11px;color:rgba(255,255,255,0.45);margin-bottom:10px;}
+.tc-stat{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.45);padding-top:8px;border-top:1px solid rgba(255,255,255,0.05);}
+.tc-val{color:#FFC107;font-weight:600;}
+.hosp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.hosp-card{background:rgba(255,255,255,0.04);border-radius:12px;padding:0;overflow:hidden;transition:transform 0.15s,box-shadow 0.15s;}
+.hosp-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+.hosp-card-bar{height:8px;width:100%;border-radius:0;}
+.hosp-card-body{padding:16px;}
+.hosp-card .hname{font-size:14px;font-weight:600;color:#fff;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.hosp-card .hrow{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px;}
+.hval{color:#fff;font-weight:600;}
+.hdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.hd-green{background:#4FC3F7;}.hd-amber{background:#FFC107;}.hd-red{background:#e74c3c;}
+.chart-wrap{background:rgba(255,255,255,0.03);border:1px solid rgba(255,193,7,0.08);border-radius:12px;padding:18px;}
+.chart-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:14px;}
+.chart-canvas-wrap{position:relative;height:280px;}
+.wp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.wp-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,193,7,0.12);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;}
+.wp-avatar{width:46px;height:46px;border-radius:50%;background:rgba(255,193,7,0.15);border:2px solid rgba(255,193,7,0.3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#FFC107;flex-shrink:0;}
+.wp-name{font-size:14px;font-weight:600;color:#fff;}
+.wp-role{font-size:11px;color:rgba(255,255,255,0.45);margin-top:2px;}
+.wp-fname{font-size:12px;color:#FFC107;margin-top:2px;min-height:16px;}
+.wp-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.upload-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;background:rgba(255,193,7,0.12);border:1px solid rgba(255,193,7,0.25);color:#FFC107;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'Poppins',sans-serif;}
+.upload-btn:hover{background:rgba(255,193,7,0.22);}
+.upload-btn input{display:none;}
+.view-wp-btn{display:none;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;background:rgba(79,195,247,0.12);border:1px solid rgba(79,195,247,0.25);color:#4FC3F7;font-size:12px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;}
+#pdfModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+#pdfModal.show{display:flex;}
+#pdfModal .modal-head{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+#pdfModal .modal-title{color:#FFC107;font-size:15px;font-weight:600;}
+#pdfModal .close-btn{background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+#pdfModal iframe{width:100%;max-width:900px;height:75vh;border:none;border-radius:10px;background:#fff;}
+@keyframes db-pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top-header">
+  <div class="brand"><i class="fa-solid fa-crown"></i> Biomedical Equipment Maintenance <span class="chief-badge"><i class="fa-solid fa-crown"></i> Chief Engineer</span></div>
+  <div class="hdr-right">
+    <div class="chief-chip"><div class="uname">Chief Engineer</div><div class="urole">Full System Access</div></div>
+    <div id="db-status" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+      <span style="width:8px;height:8px;border-radius:50%;background:#888;display:inline-block;"></span>
+      <span style="font-size:11px;color:#888;">Checking...</span>
+    </div>
+    <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+</div>
+<div class="body-wrap">
+  <div class="sidebar">
+    <div class="nav-section">Command</div>
+    <div class="nav-item active" onclick="nav(this,'overview')"><i class="fa-solid fa-crown"></i> Overview</div>
+    <div class="nav-section">Network</div>
+    <div class="nav-item" onclick="nav(this,'hospitals')"><i class="fa-solid fa-hospital"></i> All Hospitals</div>
+    <div class="nav-item" onclick="nav(this,'engineers')"><i class="fa-solid fa-users-gear"></i> Engineers & Technicians</div>
+    <div class="nav-section">Equipment</div>
+    <div class="nav-item" onclick="nav(this,'equipment')"><i class="fa-solid fa-hospital-user"></i> All Equipment</div>
+    <div class="nav-item" onclick="nav(this,'schedule')"><i class="fa-solid fa-calendar-days"></i> Maintenance Schedule</div>
+    <div class="nav-section">Planning</div>
+    <div class="nav-item" onclick="nav(this,'workplans')"><i class="fa-solid fa-file-pdf"></i> Work Plans</div>
+    <div class="nav-item" onclick="nav(this,'departments')"><i class="fa-solid fa-chart-pie"></i> Departments & Charts</div>
+    <div class="nav-item" onclick="nav(this,'assignments')"><i class="fa-solid fa-user-check"></i> Technician Assignments</div>
+    <div class="nav-item" onclick="nav(this,'roles')"><i class="fa-solid fa-pen-to-square"></i> Roles &amp; Reassignment</div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="nav(this,'requests')"><i class="fa-solid fa-triangle-exclamation"></i> Fault Requests</div>
+    <div class="nav-item" onclick="nav(this,'workshop')"><i class="fa-solid fa-screwdriver-wrench"></i> Workshop Logs</div>
+    <div class="nav-item" onclick="nav(this,'inventory')"><i class="fa-solid fa-boxes-stacked"></i> Inventory & Stock</div>
+    <div class="sb-footer">
+      <div class="sf-lbl">Logged in as</div>
+      <div class="sf-name">Chief Engineer</div>
+      <div class="sf-role"><i class="fa-solid fa-crown" style="margin-right:4px;font-size:10px;"></i>Full Access</div>
+    </div>
+  </div>
+  <div class="main-area">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="pg-title"><i class="fa-solid fa-crown"></i> System Overview</div>
+      <div class="pg-sub">Mashonaland West BME Network — live data from Supabase</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-hospital"></i></div><div class="sv">14</div><div class="sl">Hospitals</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-hospital-user"></i></div><div class="sv" id="ov-total">—</div><div class="sl">Total Equipment</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-circle-check" style="color:#4FC3F7;"></i></div><div class="sv" id="ov-op">—</div><div class="sl">Operational</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-triangle-exclamation" style="color:#FFC107;"></i></div><div class="sv" id="ov-pending">—</div><div class="sl">Pending Requests</div></div>
+      </div>
+      <div class="stats-row" style="margin-top:-8px;">
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-clock" style="color:#FFC107;"></i></div><div class="sv" id="ov-pmdue">—</div><div class="sl">PM Due / PM Soon</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-screwdriver-wrench" style="color:#e74c3c;"></i></div><div class="sv" id="ov-faults">—</div><div class="sl">Faulty / Under Repair</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-calendar-xmark" style="color:#e74c3c;"></i></div><div class="sv" id="ov-overdue">—</div><div class="sl">Overdue Maintenance</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-truck-ramp-box" style="color:#42A5F5;"></i></div><div class="sv" id="ov-workshop">—</div><div class="sl">Machines in Workshop</div></div>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-hospital" style="color:#FFC107;margin-right:8px;"></i>All Hospitals — Equipment Summary</h3></div>
+        <div id="ov-hosp-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;">
+          <div class="loading-state" style="grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin"></i> Loading hospital data...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL HOSPITALS -->
+    <div class="page" id="page-hospitals">
+      <div class="pg-title"><i class="fa-solid fa-hospital"></i> All Hospitals</div>
+      <div class="pg-sub">Live stats from each hospital — populated from Supabase.</div>
+      <div class="dpanel" style="margin-bottom:16px;padding:14px 18px;">
+        <div style="font-size:11px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;">Hospital Colour Legend</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="hosp-legend"></div>
+      </div>
+      <div class="hosp-grid" id="hosp-grid"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+    </div>
+
+    <!-- ENGINEERS -->
+    <div class="page" id="page-engineers">
+      <div class="pg-title"><i class="fa-solid fa-users-gear"></i> Engineers & Technicians</div>
+      <div class="pg-sub">Team activity based on live assignment data</div>
+      <div class="tech-grid" id="tech-grid"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+    </div>
+
+    <!-- ALL EQUIPMENT -->
+    <div class="page" id="page-equipment">
+      <div class="pg-title"><i class="fa-solid fa-hospital-user"></i> All Equipment</div>
+      <div class="pg-sub">Complete registry across all hospitals</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+        <select id="eq-hosp-filter" class="srch" style="width:220px;color:#fff;" onchange="applyEquipFilters()">
+          <option value="">🏥 All Hospitals</option>
+          <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option>
+          <option>Kariba</option><option>Karoi</option><option>Norton Hospital</option>
+          <option>Sanyati Baptist Mission</option><option>Chegutu Hospital</option>
+          <option>Father Ohea</option><option>Siyakobvu</option><option>St Ruperts</option>
+          <option>St Michaels</option><option>Makonde Christian</option>
+          <option>Kadoma General</option><option>Banket</option>
+        </select>
+        <select id="eq-dept-filter" class="srch" style="width:210px;color:#fff;" onchange="applyEquipFilters()">
+          <option value="">🏢 All Departments</option>
+          <option>Theatre</option><option>ICU</option><option>Casualty / Emergency</option>
+          <option>Maternity</option><option>Labour Ward</option><option>Paediatric</option>
+          <option>X-Ray</option><option>Laboratory</option><option>Renal Plant</option>
+          <option>Dental</option><option>OPD (Outpatients)</option><option>Private Ward</option>
+          <option>Male Medical</option><option>Female Medical</option>
+          <option>Male Surgical</option><option>Female Surgical</option>
+          <option>Gynaecology</option><option>C.S.S.D</option><option>Rehabilitation</option>
+        </select>
+        <select id="eq-status-filter" class="srch" style="width:170px;color:#fff;" onchange="applyEquipFilters()">
+          <option value="">📋 All Statuses</option>
+          <option>Operational</option><option>Fault Reported</option>
+          <option>Under Repair</option><option>Decommissioned</option>
+        </select>
+        <input class="srch" id="eq-srch" placeholder="🔍 Search name / serial..." style="flex:1;min-width:180px;" oninput="applyEquipFilters()">
+        <button onclick="clearEquipFilters()" style="padding:8px 16px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap;">
+          <i class="fa-solid fa-xmark"></i> Clear
+        </button>
+      </div>
+      <div id="eq-stats-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;"></div>
+      <div class="dpanel">
+        <div class="dpanel-head">
+          <h3>Equipment Registry</h3>
+          <span id="eq-count-label" style="font-size:12px;color:rgba(255,255,255,0.4);margin-left:auto;"></span>
+        </div>
+        <table class="dtable">
+          <thead><tr><th>Equipment</th><th>Manufacturer</th><th>Model / Serial</th><th>Hospital</th><th>Department</th><th>Last Service</th><th>Next Service</th><th>Status</th></tr></thead>
+          <tbody id="eq-body"><tr><td colspan="8" class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE SCHEDULE -->
+    <div class="page" id="page-schedule">
+      <div class="pg-title"><i class="fa-solid fa-calendar-days"></i> Maintenance Schedule</div>
+      <div class="pg-sub">All scheduled maintenance across all hospitals</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Full Schedule</h3><input class="srch" id="sch-srch" placeholder="Search..." oninput="filterTbl(this,'sch-body')"></div>
+        <table class="dtable">
+          <thead><tr><th>Equipment</th><th>Hospital</th><th>Department</th><th>Type</th><th>Date</th><th>Technician</th><th>Status</th></tr></thead>
+          <tbody id="sch-body"><tr><td colspan="7" class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WORK PLANS -->
+    <div class="page" id="page-workplans">
+      <div class="pg-title"><i class="fa-solid fa-file-pdf"></i> Work Plans</div>
+      <div class="pg-sub">Engineers upload their work plans from their own dashboard — they appear here automatically. Click <strong>View</strong> to open the PDF.</div>
+      <div class="wp-grid" id="wp-grid"></div>
+    </div>
+
+    <!-- PDF VIEWER MODAL -->
+    <div id="pdfModal">
+      <div class="modal-head">
+        <div class="modal-title" id="pdfModalTitle">Work Plan</div>
+        <button class="close-btn" onclick="closePdf()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <iframe id="pdfFrame" src=""></iframe>
+    </div>
+
+    <!-- DEPARTMENTS & CHARTS -->
+    <div class="page" id="page-departments">
+      <div class="pg-title"><i class="fa-solid fa-chart-pie"></i> Departments & Equipment</div>
+      <div class="pg-sub">Live equipment counts vs targets per department.</div>
+      <div class="dpanel" style="border-color:rgba(255,193,7,0.25);">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-pen-to-square" style="color:#FFC107;"></i> Enter / Update Equipment Information</h3></div>
+        <div class="fgrid">
+          <div class="fg"><label>Hospital</label>
+            <select id="dept-hosp" class="finput">
+              <option value="">-- Select Hospital --</option>
+              <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+              <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+              <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+              <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+              <option>Kadoma General</option><option>Banket</option>
+            </select></div>
+          <div class="fg"><label>Department</label>
+            <select id="dept-dept" class="finput">
+              <option value="">-- Select Department --</option>
+              <option>Casualty / Emergency</option><option>Private Ward</option><option>OPD (Outpatients)</option>
+              <option>ICU</option><option>Mother &amp; Child</option><option>Labour Ward</option>
+              <option>Maternity</option><option>Theatre</option><option>Rehabilitation</option>
+              <option>Paediatric</option><option>C.S.S.D</option><option>Gynaecology</option>
+              <option>Male Medical</option><option>Female Medical</option><option>Female Surgical</option>
+              <option>Male Surgical</option><option>X-Ray</option><option>Laboratory</option><option>Renal Plant</option>
+            </select></div>
+          <div class="fg"><label>Equipment / Item Name</label>
+            <input type="text" id="dept-item" class="finput" placeholder="e.g. Ventilator, X-Ray..."></div>
+          <div class="fg"><label>Quantity Have (current)</label>
+            <input type="number" id="dept-have" class="finput" min="0" placeholder="e.g. 2"></div>
+          <div class="fg"><label>Quantity Target</label>
+            <input type="number" id="dept-target" class="finput" min="0" placeholder="e.g. 4"></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;">
+          <button class="abtn ab-gold" onclick="saveDeptItem()"><i class="fa-solid fa-floppy-disk"></i> Save & Update Charts</button>
+          <button class="abtn ab-no" onclick="deleteDeptItem()"><i class="fa-solid fa-trash"></i> Delete Entry</button>
+        </div>
+        <div class="ok-msg" id="dept-ok"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Department data updated.</div>
+      </div>
+      <div class="dpanel" style="padding:14px 18px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.5);">Viewing data for:</span>
+          <select id="dept-view-hosp" class="finput" style="width:220px;" onchange="renderDepartments()">
+            <option value="">-- All Hospitals Combined --</option>
+            <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+            <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+            <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+            <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+            <option>Kadoma General</option><option>Banket</option>
+          </select>
+        </div>
+      </div>
+      <div id="dept-cards-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px;"></div>
+      <div id="dept-empty" style="display:none;" class="dpanel">
+        <div class="empty-state"><i class="fa-solid fa-chart-pie" style="font-size:28px;margin-bottom:10px;display:block;color:rgba(255,193,7,0.3);"></i>No department data yet. Use the form above to enter equipment information.</div>
+      </div>
+      <div class="grid2" id="dept-charts-wrap" style="display:none;">
+        <div class="chart-wrap"><div class="chart-title"><i class="fa-solid fa-chart-bar" style="margin-right:6px;color:#FFC107;"></i>Equipment: Have vs Target</div><div class="chart-canvas-wrap"><canvas id="barChart"></canvas></div></div>
+        <div class="chart-wrap">
+          <div class="chart-title"><i class="fa-solid fa-chart-pie" style="margin-right:6px;color:#FFC107;"></i>Functionality % by Department</div>
+          <div class="chart-canvas-wrap"><canvas id="pieChart"></canvas></div>
+          <div id="pie-legend" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:14px;max-height:220px;overflow-y:auto;padding-right:2px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TECHNICIAN ASSIGNMENTS -->
+    <div class="page" id="page-assignments">
+      <div class="pg-title"><i class="fa-solid fa-user-check"></i> Technician Assignments</div>
+      <div class="pg-sub">Current hospital and department assignments for each technician. To change assignments go to <strong style="color:#FFC107;cursor:pointer;" onclick="document.querySelector('[onclick*=roles]').click()">Roles &amp; Reassignment →</strong></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="assign-cards"><div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+      <div class="dpanel" style="margin-top:20px;">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-list" style="color:#FFC107;margin-right:8px;"></i>All Departments — Quick Reference</h3></div>
+        <table class="dtable">
+          <thead><tr><th>#</th><th>Department</th><th>Assigned Technician</th><th>Role</th></tr></thead>
+          <tbody id="dept-assign-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROLES & REASSIGNMENT -->
+    <div class="page" id="page-roles">
+      <div class="pg-title"><i class="fa-solid fa-pen-to-square"></i> Roles &amp; Reassignment</div>
+      <div class="pg-sub">Reassign hospitals and Chinhoyi departments per technician. All changes save to Supabase instantly and update every dashboard.</div>
+      <div style="padding:14px 18px;background:rgba(255,193,7,0.06);border:1px solid rgba(255,193,7,0.2);border-radius:10px;margin-bottom:20px;font-size:13px;color:rgba(255,255,255,0.65);display:flex;gap:12px;align-items:flex-start;">
+        <i class="fa-solid fa-circle-info" style="color:#FFC107;margin-top:1px;flex-shrink:0;font-size:15px;"></i>
+        <div>
+          <strong style="color:#FFC107;">How reassignment works:</strong>
+          At <strong style="color:#fff;">Chinhoyi Hospital</strong> all technicians share the building — each is only responsible for their assigned departments.
+          At their <strong style="color:#fff;">other hospital</strong> (Banket, Karoi, St Ruperts etc.) they see ALL equipment for that whole hospital.
+          Changing assignments here updates what equipment appears in their Engineer Dashboard immediately.
+        </div>
+      </div>
+      <div class="dpanel" style="border-color:rgba(255,193,7,0.3);">
+        <div class="dpanel-head">
+          <h3><i class="fa-solid fa-user-gear" style="color:#FFC107;margin-right:8px;"></i>Select Technician to Edit</h3>
+          <div id="reassign-save-msg" style="display:none;align-items:center;gap:6px;font-size:12px;color:#4FC3F7;background:rgba(79,195,247,0.1);padding:6px 14px;border-radius:20px;border:1px solid rgba(79,195,247,0.2);">
+            <i class="fa-solid fa-circle-check"></i> Saved to Supabase
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;" id="tech-selector-tabs"></div>
+        <div id="reassign-editor" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-hospital" style="color:#FFC107;"></i> Assigned Hospitals
+                <span style="font-size:10px;color:rgba(255,255,255,0.3);font-weight:400;">(tick all that apply)</span>
+              </div>
+              <div style="padding:12px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,193,7,0.1);border-radius:10px;">
+                <div style="margin-bottom:10px;padding:8px 12px;background:rgba(255,193,7,0.08);border:1px solid rgba(255,193,7,0.2);border-radius:8px;font-size:12px;color:#FFC107;">
+                  <i class="fa-solid fa-building" style="margin-right:6px;"></i>
+                  <strong>Chinhoyi Hospital</strong> — always included for all technicians
+                </div>
+                <div id="hosp-checkboxes" style="display:flex;flex-direction:column;gap:6px;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-building" style="color:#FFC107;"></i> Chinhoyi Departments
+                <span style="font-size:10px;color:rgba(255,255,255,0.3);font-weight:400;">(what they see at Chinhoyi)</span>
+              </div>
+              <div style="padding:12px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,193,7,0.1);border-radius:10px;max-height:340px;overflow-y:auto;">
+                <div id="dept-checkboxes" style="display:flex;flex-direction:column;gap:5px;"></div>
+              </div>
+            </div>
+          </div>
+          <div id="reassign-impact" style="margin-top:16px;padding:14px 18px;background:rgba(255,193,7,0.05);border:1px solid rgba(255,193,7,0.15);border-radius:10px;font-size:13px;color:rgba(255,255,255,0.6);display:none;">
+            <i class="fa-solid fa-eye" style="color:#FFC107;margin-right:8px;"></i>
+            <span id="reassign-impact-text"></span>
+          </div>
+          <div id="reassign-equip-preview" style="display:none;margin-top:12px;">
+            <div style="font-size:12px;color:#FFC107;margin-bottom:8px;font-weight:600;"><i class="fa-solid fa-hospital-user" style="margin-right:6px;"></i>Equipment this technician will own after save:</div>
+            <div id="reassign-equip-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;align-items:center;">
+            <button onclick="saveReassignment()" style="padding:12px 28px;background:#FFC107;color:#000;border:none;border-radius:10px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.15s;" onmouseover="this.style.background='#FFD54F'" onmouseout="this.style.background='#FFC107'">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+            <button onclick="selectEditTech(_editingTech)" style="padding:12px 18px;background:transparent;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;cursor:pointer;">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+            <span style="font-size:11px;color:rgba(255,255,255,0.3);">Saved changes take effect immediately for the technician's next page load.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAULT REQUESTS -->
+    <div class="page" id="page-requests">
+      <div class="pg-title"><i class="fa-solid fa-triangle-exclamation"></i> All Fault Requests</div>
+      <div class="pg-sub">All fault requests across all hospitals</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Fault Requests</h3><input class="srch" id="req-srch" placeholder="Search..." oninput="filterTbl(this,'req-body')"></div>
+        <table class="dtable">
+          <thead><tr><th>Ref #</th><th>Hospital</th><th>Department</th><th>Equipment</th><th>Fault</th><th>Reported By</th><th>Date</th><th>Assigned To</th><th>Status</th></tr></thead>
+          <tbody id="req-body"><tr><td colspan="9" class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- WORKSHOP -->
+    <div class="page" id="page-workshop">
+      <div class="pg-title"><i class="fa-solid fa-screwdriver-wrench"></i> Workshop Logs</div>
+      <div class="pg-sub">Machine receival and collection records</div>
+      <div class="dpanel" style="margin-bottom:18px;">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-truck-ramp-box" style="color:#42A5F5;margin-right:8px;"></i>Receival Log with SOPs</h3></div>
+        <table class="dtable">
+          <thead><tr><th>Date</th><th>Machine</th><th>Hospital</th><th>Received By</th><th>Status</th><th>SOP</th></tr></thead>
+          <tbody id="recv-body"><tr><td colspan="6" class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-hand-holding-box" style="color:#4FC3F7;margin-right:8px;"></i>Collection Log</h3></div>
+        <table class="dtable">
+          <thead><tr><th>Date</th><th>Model</th><th>Hospital</th><th>Handed By</th><th>Condition</th></tr></thead>
+          <tbody id="coll-body"><tr><td colspan="5" class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="page" id="page-inventory">
+      <div class="pg-title"><i class="fa-solid fa-boxes-stacked"></i> Inventory & Stock</div>
+      <div class="pg-sub">Accessories and consumables issued</div>
+      <div class="stats-row" id="inv-stats-row"></div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Full Issue Log</h3><input class="srch" id="stk-srch" placeholder="Search..." oninput="filterTbl(this,'stk-body')"></div>
+        <table class="dtable">
+          <thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Hospital</th><th>Department</th><th>Issued By</th><th>Received By</th></tr></thead>
+          <tbody id="stk-body"><tr><td colspan="7" class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const _role = sessionStorage.getItem("role");
+if (window.location.protocol !== "file:" && (!_role || _role !== "chief")) {
+  window.location.href = "index.html";
+}
+
+const HOSP_COLORS = {
+  "Chinhoyi Hospital":"#4FC3F7","Chidamoyo Mission":"#FFC107","Kariba":"#4CAF50",
+  "Karoi":"#FF9800","Norton Hospital":"#e74c3c","Sanyati Baptist Mission":"#AB47BC",
+  "Chegutu Hospital":"#26C6DA","Father Ohea":"#EC407A","Siyakobvu":"#66BB6A",
+  "St Ruperts":"#EF5350","St Michaels":"#42A5F5","Makonde Christian":"#FFCA28",
+  "Kadoma General":"#26A69A","Banket":"#FF7043",
+};
+
+const DEPT_ASSIGNMENTS = [
+  {dept:"Casualty / Emergency",tech:"Lesley Green Thompson",init:"LG"},
+  {dept:"Theatre",tech:"Lesley Green Thompson",init:"LG"},
+  {dept:"Private Ward",tech:"Lesley Green Thompson",init:"LG"},
+  {dept:"X-Ray",tech:"Tinashe Nyakurimwa",init:"TN"},
+  {dept:"Maternity",tech:"Tinashe Nyakurimwa",init:"TN"},
+  {dept:"Mother & Child",tech:"Tinashe Nyakurimwa",init:"TN"},
+  {dept:"OPD (Outpatients)",tech:"Adonia Chitevere",init:"AC"},
+  {dept:"Rehabilitation",tech:"Adonia Chitevere",init:"AC"},
+  {dept:"Labour Ward",tech:"Adonia Chitevere",init:"AC"},
+  {dept:"ICU",tech:"Jonathan Mawadza",init:"JM"},
+  {dept:"Paediatric",tech:"Jonathan Mawadza",init:"JM"},
+  {dept:"Female Medical",tech:"Jonathan Mawadza",init:"JM"},
+  {dept:"Gynaecology",tech:"Nyaradzo Kamudende",init:"NK"},
+  {dept:"C.S.S.D",tech:"Nyaradzo Kamudende",init:"NK"},
+  {dept:"Female Surgical",tech:"Nyaradzo Kamudende",init:"NK"},
+  {dept:"Male Medical",tech:"Sam Maremera",init:"SM"},
+  {dept:"Renal Plant",tech:"Sam Maremera",init:"SM"},
+  {dept:"Laboratory",tech:"Sam Maremera",init:"SM"},
+  {dept:"Male Surgical",tech:"Sam Maremera",init:"SM"},
+];
+
+function pill(s) {
+  const m = {
+    Operational:"p-green","PM Due":"p-amber","Fault Reported":"p-red","Under Repair":"p-red",
+    Pending:"p-amber","In Progress":"p-blue",Completed:"p-green",Rejected:"p-red",
+    "On Track":"p-green",Overdue:"p-red",Upcoming:"p-amber","In Repair":"p-blue"
+  };
+  return `<span class="pill ${m[s]||"p-gray"}">${s}</span>`;
+}
+
+function nav(el, id) {
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("page-" + id).classList.add("active");
+  const map = {
+    overview: renderOverview, hospitals: renderHospitals, engineers: renderEngineers,
+    equipment: renderEquipment, schedule: renderSchedule, workplans: renderWorkplans,
+    departments: renderDepartments,
+    assignments: renderAssignments,
+    roles: initReassignEditor,
+    requests: renderRequests, workshop: renderWorkshop, inventory: renderInventory,
+  };
+  if (map[id]) map[id]();
+}
+
+function filterTbl(inp, tbodyId) {
+  const q = inp.value.toLowerCase();
+  document.querySelectorAll("#" + tbodyId + " tr").forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+/* ═══════════════════════════════════════════
+   OVERVIEW
+═══════════════════════════════════════════ */
+async function renderOverview() {
+  try {
+    const [allEquip, allFaults, allSched, allRecv] = await Promise.all([
+      DB.getEquipment(), DB.getFaults(), DB.getSchedule(), DB.getReceival()
+    ]);
+    document.getElementById("ov-total").textContent   = allEquip.length;
+    document.getElementById("ov-op").textContent      = allEquip.filter(e => e.status === "Operational").length;
+    document.getElementById("ov-pending").textContent = allFaults.filter(f => f.status === "Pending").length;
+    document.getElementById("ov-pmdue").textContent   = allEquip.filter(e => e.status === "PM Due" || e.status === "PM Soon").length;
+    document.getElementById("ov-faults").textContent  = allEquip.filter(e => ["Fault Reported","Under Repair"].includes(e.status)).length;
+    document.getElementById("ov-overdue").textContent = allSched.filter(s => s.status === "Overdue").length;
+    document.getElementById("ov-workshop").textContent= allRecv.filter(r => r.status === "In Repair").length;
+
+    document.getElementById("ov-hosp-cards").innerHTML = DB.HOSPITALS.map(h => {
+      const he = allEquip.filter(e => e.hospital === h);
+      const hf = allFaults.filter(f => f.hospital === h);
+      const s  = { total: he.length, operational: he.filter(e => e.status === "Operational").length,
+                   faults: he.filter(e => ["Fault Reported","Under Repair"].includes(e.status)).length,
+                   pending: hf.filter(f => f.status === "Pending").length };
+      const c   = HOSP_COLORS[h] || "#FFC107";
+      const dot = s.faults > 0 || s.pending > 0 ? "#e74c3c" : s.total > 0 ? c : "rgba(255,255,255,0.15)";
+      const pct = s.total > 0 ? Math.round((s.operational / s.total) * 100) : 0;
+      return `<div style="background:rgba(0,0,0,0.3);border:1px solid ${c}55;border-top:3px solid ${c};border-radius:10px;padding:12px 14px;">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px;">
+          <span style="width:9px;height:9px;border-radius:50%;background:${dot};box-shadow:0 0 5px ${dot};flex-shrink:0;display:inline-block;"></span>
+          <span style="font-size:12px;font-weight:600;color:${c};line-height:1.3;">${h}</span>
+        </div>
+        <div style="font-size:26px;font-weight:700;color:#fff;line-height:1;">${s.total}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.35);margin-bottom:8px;">equipment</div>
+        ${s.total > 0 ? `
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:3px;"><span>Operational</span><span style="color:${c};">${pct}%</span></div>
+          <div style="height:3px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${c};border-radius:99px;"></div>
+          </div>
+          ${s.faults > 0 ? `<div style="margin-top:6px;font-size:10px;color:#e74c3c;"><i class="fa-solid fa-circle-exclamation" style="margin-right:3px;"></i>${s.faults} fault${s.faults!==1?"s":""}</div>` : ""}
+          ${s.pending > 0 ? `<div style="font-size:10px;color:#FFC107;margin-top:2px;"><i class="fa-solid fa-clock" style="margin-right:3px;"></i>${s.pending} pending</div>` : ""}
+        ` : `<div style="font-size:10px;color:rgba(255,255,255,0.2);font-style:italic;">No equipment yet</div>`}
+      </div>`;
+    }).join("");
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════════════════════════════════════════
+   ALL HOSPITALS
+═══════════════════════════════════════════ */
+async function renderHospitals() {
+  const legend = document.getElementById("hosp-legend");
+  if (legend) {
+    legend.innerHTML = DB.HOSPITALS.map(h => {
+      const c = HOSP_COLORS[h] || "#FFC107";
+      return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:${c}12;border:1px solid ${c}44;border-radius:20px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0;"></span>
+        <span style="font-size:11px;color:${c};font-weight:500;">${h}</span>
+      </div>`;
+    }).join("");
+  }
+  const grid = document.getElementById("hosp-grid");
+  try {
+    const [allEquip, allFaults, allSched] = await Promise.all([DB.getEquipment(), DB.getFaults(), DB.getSchedule()]);
+    grid.innerHTML = DB.HOSPITALS.map(h => {
+      const he = allEquip.filter(e => e.hospital === h);
+      const hf = allFaults.filter(f => f.hospital === h);
+      const hs = allSched.filter(s => s.hospital === h);
+      const s  = { total: he.length, operational: he.filter(e => e.status === "Operational").length,
+                   faults: he.filter(e => ["Fault Reported","Under Repair"].includes(e.status)).length,
+                   pending: hf.filter(f => f.status === "Pending").length,
+                   overdue: hs.filter(s => s.status === "Overdue").length };
+      const c = HOSP_COLORS[h] || "#FFC107";
+      const dotColor = s.faults > 0 || s.pending > 0 ? "#e74c3c" : s.overdue > 0 ? "#FFC107" : s.total > 0 ? "#4FC3F7" : "rgba(255,255,255,0.2)";
+      const pct = s.total > 0 ? Math.round((s.operational / s.total) * 100) : 0;
+      return `<div class="hosp-card" style="border:1px solid ${c}44;">
+        <div class="hosp-card-bar" style="background:linear-gradient(90deg,${c},${c}bb);"></div>
+        <div class="hosp-card-body">
+          <div class="hname"><span class="hdot" style="background:${dotColor};box-shadow:0 0 6px ${dotColor};"></span><span style="color:${c};font-weight:600;">${h}</span></div>
+          <div class="hrow"><span>Total Equipment</span><span class="hval" style="color:${c};">${s.total}</span></div>
+          <div class="hrow"><span>Operational</span><span class="hval" style="color:#4FC3F7;">${s.operational}</span></div>
+          <div class="hrow"><span>Faulty</span><span class="hval" style="color:${s.faults>0?"#e74c3c":"rgba(255,255,255,0.3)"};">${s.faults}</span></div>
+          <div class="hrow"><span>Pending Requests</span><span class="hval" style="color:${s.pending>0?"#FFC107":"rgba(255,255,255,0.3)"};">${s.pending}</span></div>
+          <div class="hrow"><span>Overdue PM</span><span class="hval" style="color:${s.overdue>0?"#e74c3c":"rgba(255,255,255,0.3)"};">${s.overdue}</span></div>
+          ${s.total > 0 ? `<div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:4px;"><span>Functionality</span><span style="color:${c};">${pct}%</span></div>
+            <div style="height:5px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:${c};border-radius:99px;"></div>
+            </div>
+          </div>` : `<div style="margin-top:10px;font-size:11px;color:rgba(255,255,255,0.25);font-style:italic;">No equipment added yet</div>`}
+        </div>
+      </div>`;
+    }).join("");
+  } catch(e) { grid.innerHTML = `<div style="color:#e74c3c;padding:20px;">Error: ${e.message}</div>`; }
+}
+
+/* ═══════════════════════════════════════════
+   ENGINEERS
+═══════════════════════════════════════════ */
+async function renderEngineers() {
+  const techList = [
+    {init:"LG",name:"Lesley Green Thompson",  role:"Senior Biomedical Engineer",color:"#FFC107"},
+    {init:"TN",name:"Tinashe Nyakurimwa",      role:"Biomedical Technician",      color:"#4FC3F7"},
+    {init:"JM",name:"Jonathan Mawadza",        role:"Biomedical Technician",      color:"#4CAF50"},
+    {init:"NK",name:"Nyaradzo Kamudende",      role:"Biomedical Technician",      color:"#FF9800"},
+    {init:"AC",name:"Adonia Chitevere",        role:"Biomedical Technician",      color:"#e74c3c"},
+    {init:"SM",name:"Sam Maremera",            role:"Biomedical Technician",      color:"#42A5F5"},
+  ];
+  const grid = document.getElementById("tech-grid");
+  try {
+    const [allFaults, allocations] = await Promise.all([DB.getFaults(), DB.getAllocations()]);
+    grid.innerHTML = techList.map(t => {
+      const completed = allFaults.filter(r => r.assigned_to === t.name && r.status === "Completed").length;
+      const open      = allFaults.filter(r => r.assigned_to === t.name && ["Pending","In Progress"].includes(r.status)).length;
+      const alloc     = allocations.find(a => a.technician === t.name);
+      const myHospitals = alloc ? alloc.hospitals  || [] : [];
+      const myDepts     = alloc ? alloc.departments || [] : [];
+      const isLesley    = t.name === "Lesley Green Thompson";
+      return `<div class="tech-card">
+        <div class="tc-avatar" style="border-color:${t.color};color:${t.color};background:${t.color}22;">${t.init}</div>
+        <div class="tc-name">${t.name}</div>
+        <div class="tc-role">${t.role}</div>
+        ${isLesley ? `<div style="font-size:11px;background:rgba(255,193,7,0.12);border:1px solid rgba(255,193,7,0.3);color:#FFC107;padding:3px 8px;border-radius:6px;margin:4px 0;display:inline-block;"><i class="fa-solid fa-boxes-stacked" style="margin-right:4px;"></i>Inventory Responsible</div>` : ""}
+        <div style="margin-top:8px;margin-bottom:6px;">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Assigned Hospitals</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+            ${myHospitals.map(h => {
+              const isChinhoyi = h === "Chinhoyi Hospital";
+              return `<span style="font-size:11px;padding:3px 8px;border-radius:5px;background:${t.color}18;border:1px solid ${t.color}${isChinhoyi?"88":"44"};color:${t.color};${isChinhoyi?"font-weight:600;":"opacity:0.85;"}">${h}${isChinhoyi?' <span style="opacity:0.6;font-size:9px;">(shared)</span>':""}</span>`;
+            }).join("")}
+          </div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Departments (Chinhoyi)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${myDepts.map(d => `<span style="font-size:10px;padding:2px 7px;border-radius:4px;background:${t.color}12;border:1px solid ${t.color}33;color:${t.color};opacity:0.85;">${d}</span>`).join("")}
+          </div>
+        </div>
+        <div class="tc-stat"><span>Jobs Completed</span><span class="tc-val" style="color:${t.color};">${completed}</span></div>
+        <div class="tc-stat"><span>Open Jobs</span><span class="tc-val" style="color:${t.color};">${open}</span></div>
+      </div>`;
+    }).join("");
+  } catch(e) { grid.innerHTML = `<div style="color:#e74c3c;padding:20px;">Error: ${e.message}</div>`; }
+}
+
+/* ═══════════════════════════════════════════
+   ALL EQUIPMENT
+═══════════════════════════════════════════ */
+let _allEquipCache = [];
+
+async function renderEquipment() {
+  try {
+    _allEquipCache = await DB.getEquipment();
+    applyEquipFilters();
+  } catch(e) { console.error(e); }
+}
+
+function applyEquipFilters() {
+  const hosp   = document.getElementById("eq-hosp-filter")?.value || "";
+  const dept   = document.getElementById("eq-dept-filter")?.value || "";
+  const status = document.getElementById("eq-status-filter")?.value || "";
+  const srch   = (document.getElementById("eq-srch")?.value || "").toLowerCase();
+
+  let filtered = _allEquipCache;
+  if (hosp)   filtered = filtered.filter(e => e.hospital === hosp);
+  if (dept)   filtered = filtered.filter(e => (e.dept||e.location||"") === dept);
+  if (status) filtered = filtered.filter(e => e.status === status);
+  if (srch)   filtered = filtered.filter(e =>
+    (e.name||"").toLowerCase().includes(srch) ||
+    (e.serial||"").toLowerCase().includes(srch) ||
+    (e.model||"").toLowerCase().includes(srch)
+  );
+
+  const total  = filtered.length;
+  const ok     = filtered.filter(e => e.status === "Operational").length;
+  const fault  = filtered.filter(e => e.status === "Fault Reported").length;
+  const repair = filtered.filter(e => e.status === "Under Repair").length;
+  const decomm = filtered.filter(e => e.status === "Decommissioned").length;
+  document.getElementById("eq-stats-row").innerHTML = [
+    ["Total",        total,  "#a78bfa"],
+    ["Operational",  ok,     "#4ade80"],
+    ["Fault Reported",fault, "#f87171"],
+    ["Under Repair", repair, "#FFC107"],
+    ["Decommissioned",decomm,"rgba(255,255,255,0.3)"],
+  ].map(([label, val, color]) => `
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 18px;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:20px;font-weight:700;color:${color};">${val}</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.45);">${label}</span>
+    </div>`).join("");
+
+  document.getElementById("eq-count-label").textContent =
+    total < _allEquipCache.length ? `Showing ${total} of ${_allEquipCache.length}` : `${total} records`;
+
+  document.getElementById("eq-body").innerHTML = filtered.length
+    ? filtered.map(e => {
+        const c = HOSP_COLORS[e.hospital] || "#FFC107";
+        let mfr = "—";
+        if (e.notes) { const m = e.notes.match(/Manufacturer:\s*([^|]+)/i); if (m) mfr = m[1].trim(); }
+        const statusColors = {"Operational":"#4ade80","PM Due":"#FFC107","PM Soon":"#FFC107","Under Repair":"#fb923c","Fault Reported":"#f87171","Decommissioned":"#9ca3af"};
+        const scol = statusColors[e.status] || "#fff";
+        const nextSvc = e.next_service || "";
+        let nextSvcHtml = nextSvc ? nextSvc : "<span style='color:rgba(255,255,255,0.25);'>Not set</span>";
+        if (nextSvc) {
+          const daysLeft = Math.ceil((new Date(nextSvc) - new Date()) / 86400000);
+          if (daysLeft < 0)       nextSvcHtml = "<span style='color:#f87171;font-weight:600;'>" + nextSvc + " ⚠ Overdue</span>";
+          else if (daysLeft <= 30) nextSvcHtml = "<span style='color:#FFC107;font-weight:600;'>" + nextSvc + " (" + daysLeft + "d)</span>";
+          else                     nextSvcHtml = "<span style='color:#4ade80;'>" + nextSvc + "</span>";
+        }
+        return "<tr>" +
+          "<td><div style='font-weight:600;'>" + e.name + "</div></td>" +
+          "<td style='font-size:12px;color:#4FC3F7;'>" + mfr + "</td>" +
+          "<td style='font-size:12px;'><div style='font-weight:600;color:#fff;'>" + (e.model||"—") + "</div><div style='font-size:11px;color:rgba(255,255,255,0.35);word-break:break-all;'>" + (e.serial||"") + "</div></td>" +
+          "<td><span style='color:" + c + ";font-weight:600;'>" + e.hospital + "</span></td>" +
+          "<td>" + (e.dept||e.location||"—") + "</td>" +
+          "<td style='font-size:12px;color:rgba(255,255,255,0.6);'>" + (e.last_service||"<span style='color:rgba(255,255,255,0.25);'>Not set</span>") + "</td>" +
+          "<td style='font-size:12px;'>" + nextSvcHtml + "</td>" +
+          "<td><div style='display:flex;align-items:center;gap:6px;'>" +
+            "<span style='color:" + scol + ";font-weight:600;font-size:12px;'>" + (e.status||"—") + "</span>" +
+            "<select onchange=\"changeEquipStatus('" + e.id + "',this)\" style='background:#111;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);padding:3px 6px;border-radius:6px;font-size:11px;cursor:pointer;max-width:120px;'>" +
+              "<option value=''>Change...</option>" +
+              "<option value='Operational'>✅ Operational</option>" +
+              "<option value='PM Due'>🔔 PM Due</option>" +
+              "<option value='Under Repair'>🔧 Under Repair</option>" +
+              "<option value='Fault Reported'>⚠️ Fault Reported</option>" +
+              "<option value='Decommissioned'>❌ Decommissioned</option>" +
+            "</select>" +
+          "</div></td>" +
+        "</tr>";
+      }).join("")
+    : "<tr><td colspan='8' class='empty-state'>No equipment matches the selected filters.</td></tr>";
+}
+
+function clearEquipFilters() {
+  ["eq-hosp-filter","eq-dept-filter","eq-status-filter","eq-srch"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  applyEquipFilters();
+}
+
+async function changeEquipStatus(id, selectEl) {
+  const newStatus = selectEl.value;
+  if (!newStatus) return;
+  try {
+    await DB.updateEquipmentStatus(id, newStatus);
+    const e = _allEquipCache.find(e => e.id === id);
+    if (e) e.status = newStatus;
+    selectEl.value = "";
+    applyEquipFilters();
+  } catch(err) { alert("Failed to update: " + err.message); selectEl.value = ""; }
+}
+
+/* ═══════════════════════════════════════════
+   MAINTENANCE SCHEDULE
+═══════════════════════════════════════════ */
+async function renderSchedule() {
+  try {
+    const all = await DB.getSchedule();
+    document.getElementById("sch-body").innerHTML = all.length
+      ? all.map(s => {
+          const c = HOSP_COLORS[s.hospital] || "#FFC107";
+          return `<tr>
+            <td>${s.equipment}</td>
+            <td><span style="color:${c};font-weight:600;">${s.hospital}</span></td>
+            <td>${s.dept||s.location||"—"}</td>
+            <td>${s.type||"Preventive Maintenance"}</td>
+            <td>${s.date||"—"}</td>
+            <td>${s.technician||"—"}</td>
+            <td>${pill(s.status)}</td>
+          </tr>`;
+        }).join("")
+      : '<tr><td colspan="7" class="empty-state">No schedule entries yet.</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════════════════════════════════════════
+   WORK PLANS
+═══════════════════════════════════════════ */
+const pdfURLs = new Array(6).fill(null);
+const techNames = ["Lesley Green Thompson","Tinashe Nyakurimwa","Jonathan Mawadza","Nyaradzo Kamudende","Adonia Chitevere","Sam Maremera"];
+const techInits = ["LG","TN","JM","NK","AC","SM"];
+const techRoles = ["Senior Biomedical Engineer","Biomedical Technician","Biomedical Technician","Biomedical Technician","Biomedical Technician","Biomedical Technician"];
+
+const WP_URL  = "https://eyglitqkxwdkutsteojh.supabase.co/rest/v1/work_plans";
+const WP_KEY  = "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK";
+
+async function renderWorkplans() {
+  const grid = document.getElementById("wp-grid");
+  grid.innerHTML = "<div style='grid-column:1/-1;padding:20px;text-align:center;color:rgba(255,255,255,0.4);'><i class='fa-solid fa-spinner fa-spin'></i> Loading work plans...</div>";
+
+  let uploaded = {};
+  try {
+    const r = await fetch(WP_URL + "?select=id,technician,filename,uploaded_by,uploaded_at,updated_at", {
+      headers:{ apikey:WP_KEY, Authorization:"Bearer " + WP_KEY, "Accept":"application/json" }
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const rows = await r.json();
+    if (!Array.isArray(rows)) throw new Error("Bad response");
+    rows.forEach(function(row){ uploaded[row.technician] = row; });
+  } catch(e) {
+    grid.innerHTML = "<div style='grid-column:1/-1;padding:20px;text-align:center;color:#f87171;'><i class='fa-solid fa-circle-xmark'></i> Could not load work plans: " + e.message + "</div>";
+    console.error("renderWorkplans:", e);
+    return;
+  }
+
+  const allNames = techNames.slice();
+  Object.keys(uploaded).forEach(function(k){ if (allNames.indexOf(k) < 0) allNames.push(k); });
+
+  var html = "";
+  allNames.forEach(function(n, i) {
+    var row = uploaded[n];
+    var hasFile = !!(row && row.filename);
+    var inits = n.split(" ").map(function(w){ return w[0]; }).join("").substring(0, 2).toUpperCase();
+    var roleIdx = techNames.indexOf(n);
+    var role = roleIdx >= 0 ? techRoles[roleIdx] : "Biomedical Technician";
+    var dateVal = row ? (row.uploaded_at || row.updated_at) : null;
+    var dateStr = dateVal ? ("Uploaded: " + new Date(dateVal).toLocaleDateString("en-GB", {day:"2-digit",month:"short",year:"numeric"})) : "";
+    var fname = hasFile ? (row.filename || "work_plan.pdf") : "Awaiting upload from engineer";
+    var nEsc = n.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+
+    html += "<div class='wp-card'>";
+    html += "<div style='display:flex;align-items:center;gap:12px;'>";
+    html += "<div class='wp-avatar'>" + inits + "</div>";
+    html += "<div><div class='wp-name'>" + n + "</div><div class='wp-role'>" + role + "</div></div>";
+    if (hasFile) {
+      html += "<span style='margin-left:auto;background:rgba(74,222,128,0.12);color:#4ade80;border:1px solid rgba(74,222,128,0.3);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;'>&#10003; Uploaded</span>";
+    } else {
+      html += "<span style='margin-left:auto;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:3px 10px;font-size:11px;'>No file</span>";
+    }
+    html += "</div>";
+    html += "<div style='margin-top:8px;font-size:13px;font-weight:600;color:" + (hasFile ? "#a78bfa" : "rgba(255,255,255,0.25)") + ";'>";
+    html += "<i class='fa-solid fa-file-pdf' style='margin-right:6px;'></i>" + fname;
+    html += "</div>";
+    if (dateStr) {
+      html += "<div style='font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;'><i class='fa-solid fa-clock' style='margin-right:5px;'></i>" + dateStr + "</div>";
+    }
+    html += "<div style='margin-top:14px;display:flex;gap:8px;align-items:center;'>";
+    if (hasFile) {
+      html += "<button onclick=\"viewWpFromSupabase('" + nEsc + "')\" style='display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:rgba(79,195,247,0.15);border:1px solid rgba(79,195,247,0.3);color:#4FC3F7;font-size:13px;font-weight:600;cursor:pointer;'><i class='fa-solid fa-eye'></i> View PDF</button>";
+      html += "<button onclick=\"deleteWpFromSupabase('" + nEsc + "')\" style='display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:8px;background:rgba(231,76,60,0.1);border:1px solid rgba(231,76,60,0.25);color:#e74c3c;font-size:13px;cursor:pointer;'><i class='fa-solid fa-trash'></i></button>";
+    } else {
+      html += "<span style='font-size:12px;color:rgba(255,255,255,0.2);font-style:italic;'>Engineer uploads from their dashboard</span>";
+    }
+    html += "</div></div>";
+  });
+  grid.innerHTML = html;
+}
+
+async function viewWpFromSupabase(techName) {
+  document.getElementById("pdfModalTitle").textContent = techName + " — Work Plan";
+  document.getElementById("pdfFrame").src = "";
+  document.getElementById("pdfModal").classList.add("show");
+  document.getElementById("pdfFrame").srcdoc = "<div style='font-family:sans-serif;padding:40px;text-align:center;color:#888;'><div style='font-size:24px;margin-bottom:12px;'>&#9203;</div>Loading PDF...</div>";
+  try {
+    const r = await fetch(WP_URL + "?technician=eq." + encodeURIComponent(techName) + "&select=file_data,filename", {
+      headers:{ apikey:WP_KEY, Authorization:"Bearer " + WP_KEY, "Accept":"application/json" }
+    });
+    const rows = await r.json();
+    if (rows && rows.length && rows[0].file_data) {
+      const byteChars = atob(rows[0].file_data);
+      const bytes = new Uint8Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+      const blob = new Blob([bytes], {type:"application/pdf"});
+      document.getElementById("pdfFrame").srcdoc = "";
+      document.getElementById("pdfFrame").src = URL.createObjectURL(blob);
+    } else {
+      document.getElementById("pdfFrame").srcdoc = "<div style='font-family:sans-serif;padding:40px;text-align:center;color:#e74c3c;'>No PDF file found for " + techName + "</div>";
+    }
+  } catch(e) {
+    document.getElementById("pdfFrame").srcdoc = "<div style='font-family:sans-serif;padding:40px;text-align:center;color:#e74c3c;'>Error: " + e.message + "</div>";
+  }
+}
+
+async function deleteWpFromSupabase(techName) {
+  if (!confirm("Remove work plan for " + techName + "? They will need to re-upload.")) return;
+  await fetch(WP_URL + "?technician=eq." + encodeURIComponent(techName), {
+    method: "DELETE",
+    headers:{ apikey:WP_KEY, Authorization:"Bearer " + WP_KEY }
+  });
+  renderWorkplans();
+}
+
+function closePdf() { document.getElementById("pdfModal").classList.remove("show"); document.getElementById("pdfFrame").src = ""; }
+
+/* ═══════════════════════════════════════════
+   DEPARTMENTS & CHARTS
+═══════════════════════════════════════════ */
+let barChartInst = null, pieChartInst = null;
+
+const EQUIP_ICONS = {
+  "X-RAY":"fa-x-ray","XRAY":"fa-x-ray","X RAY":"fa-x-ray","DIGITAL X":"fa-x-ray","MOBILE X":"fa-x-ray",
+  "ULTRASOUND":"fa-wave-square","DOPPLER":"fa-wave-square","SCANNER":"fa-wave-square","CTG":"fa-wave-square","FETAL":"fa-baby",
+  "VENTILATOR":"fa-lungs","CPAP":"fa-lungs","OXYGEN":"fa-wind","NEBULI":"fa-wind",
+  "INCUBATOR":"fa-baby","INFANT":"fa-baby","NEONATAL":"fa-baby","PHOTOTHERAPY":"fa-baby",
+  "MONITOR":"fa-heart-pulse","VITAL SIGNS":"fa-heart-pulse","PATIENT MONITOR":"fa-heart-pulse","ECG":"fa-heart-pulse","CARDIO":"fa-heart-pulse",
+  "INFUSION":"fa-syringe","SYRINGE":"fa-syringe","PUMP":"fa-syringe",
+  "DEFIBRILLAT":"fa-bolt","BENEHEART":"fa-bolt",
+  "ANAESTHETIC":"fa-mask-face","ANESTHETI":"fa-mask-face","THEATRE":"fa-scalpel","SURGICAL LIGHT":"fa-lightbulb","CEILING LIGHT":"fa-lightbulb","OVERHEAD":"fa-lightbulb",
+  "DIALYSIS":"fa-droplet","RENAL":"fa-droplet","WATER TREATMENT":"fa-droplet",
+  "AUTOCLAVE":"fa-temperature-high","STERILIZ":"fa-temperature-high","CSSD":"fa-temperature-high",
+  "DENTAL":"fa-tooth","TOOTH":"fa-tooth",
+  "SCALE":"fa-weight","BABY SCALE":"fa-weight",
+  "BED":"fa-bed","STRETCHER":"fa-bed","WHEELCHAIR":"fa-wheelchair",
+  "LABORATORY":"fa-flask","CHEMISTRY":"fa-flask","HEMATOLOGY":"fa-flask","ANALYSER":"fa-flask",
+  "SUCTION":"fa-circle-nodes","VACUUM":"fa-circle-nodes",
+  "GLUCOMETER":"fa-droplet-percent","GLUCOSE":"fa-droplet-percent",
+  "PULSE OXIMETER":"fa-hand-dots","OXIMETER":"fa-hand-dots",
+  "BP MACHINE":"fa-gauge","BLOOD PRESSURE":"fa-gauge",
+  "PRINTER":"fa-print","DRY STAR":"fa-print","DIGITAL PRINTER":"fa-print",
+  "UPS":"fa-battery-full","POWER SUPPLY":"fa-battery-full","DISTILLER":"fa-vial",
+  "OPERATING TABLE":"fa-table","HYDRAULIC TABLE":"fa-table","THEATRE TABLE":"fa-table",
+  "DEFAULT":"fa-stethoscope",
+};
+
+function getEquipIcon(name) {
+  const u = (name||"").toUpperCase();
+  for (const [key, icon] of Object.entries(EQUIP_ICONS)) {
+    if (key !== "DEFAULT" && u.includes(key)) return icon;
+  }
+  return EQUIP_ICONS.DEFAULT;
+}
+
+async function deleteDeptRow(id, name, dept) {
+  if (!id) return alert("Cannot delete — no row ID found. Try viewing a specific hospital instead of 'All Combined'.");
+  if (!confirm("Delete \"" + name + "\" from " + dept + "?\n\nThis will remove this entry and update the charts immediately.")) return;
+  try {
+    await DB.deleteDeptItemById(id);
+    const okEl = document.getElementById("dept-ok");
+    okEl.style.display = "block";
+    okEl.style.background = "rgba(231,76,60,0.1)";
+    okEl.style.color = "#e74c3c";
+    okEl.innerHTML = "<i class='fa-solid fa-trash' style='margin-right:8px;'></i>Deleted: <strong>" + name + "</strong> from " + dept;
+    setTimeout(() => okEl.style.display = "none", 4000);
+    renderDepartments();
+  } catch(e) { alert("Error deleting: " + e.message); }
+}
+
+function editDeptRow(hospital, dept, name, have, target) {
+  const formPanel = document.querySelector("#page-departments .dpanel");
+  if (formPanel) formPanel.scrollIntoView({ behavior:"smooth", block:"start" });
+  document.getElementById("dept-hosp").value   = hospital;
+  document.getElementById("dept-dept").value   = dept;
+  document.getElementById("dept-item").value   = name;
+  document.getElementById("dept-have").value   = have;
+  document.getElementById("dept-target").value = target;
+  document.getElementById("dept-view-hosp").value = hospital;
+  const btn = document.querySelector(".abtn.ab-gold");
+  if (btn) {
+    btn.style.background = "#FFD54F";
+    btn.innerHTML = "<i class='fa-solid fa-pen'></i> Update Entry";
+    setTimeout(() => {
+      btn.style.background = "#FFC107";
+      btn.innerHTML = "<i class='fa-solid fa-floppy-disk'></i> Save & Update Charts";
+    }, 4000);
+  }
+  const okEl = document.getElementById("dept-ok");
+  okEl.style.display = "block";
+  okEl.style.background = "rgba(255,193,7,0.1)";
+  okEl.style.color = "#FFC107";
+  okEl.innerHTML = "<i class='fa-solid fa-pen' style='margin-right:8px;'></i>Editing: <strong>" + name + "</strong> in " + dept + " — Change values above then click <strong>Save & Update Charts</strong>";
+}
+
+async function saveDeptItem() {
+  const h  = document.getElementById("dept-hosp").value;
+  const d  = document.getElementById("dept-dept").value;
+  const n  = document.getElementById("dept-item").value.trim();
+  const hv = document.getElementById("dept-have").value;
+  const tg = document.getElementById("dept-target").value;
+  if (!h || !d || !n || hv === "" || tg === "") return alert("Please fill all 5 fields — Hospital, Department, Item Name, Quantity Have, and Target.");
+  const okEl = document.getElementById("dept-ok");
+  try {
+    await DB.upsertDeptItem(h, d, n, hv, tg);
+    okEl.style.display = "block";
+    okEl.style.background = "rgba(79,195,247,0.1)";
+    okEl.style.color = "#4FC3F7";
+    okEl.innerHTML = "<i class='fa-solid fa-circle-check' style='margin-right:8px;'></i>Saved: <strong>" + n + "</strong> in " + d + " at " + h + " — Have: " + hv + ", Target: " + tg;
+    setTimeout(() => okEl.style.display = "none", 5000);
+    document.getElementById("dept-item").value   = "";
+    document.getElementById("dept-have").value   = "";
+    document.getElementById("dept-target").value = "";
+    document.getElementById("dept-view-hosp").value = h;
+    renderDepartments();
+  } catch(e) {
+    okEl.style.display = "block";
+    okEl.style.background = "rgba(231,76,60,0.1)";
+    okEl.style.color = "#e74c3c";
+    okEl.innerHTML = "<i class='fa-solid fa-circle-xmark' style='margin-right:8px;'></i>Error saving: " + e.message;
+    setTimeout(() => okEl.style.display = "none", 7000);
+    console.error("saveDeptItem error:", e);
+  }
+}
+
+async function deleteDeptItem() {
+  const h = document.getElementById("dept-hosp").value;
+  const d = document.getElementById("dept-dept").value;
+  const n = document.getElementById("dept-item").value.trim();
+  if (!h || !d || !n) return alert("Please fill Hospital, Department and Item Name to delete.");
+  if (!confirm("Delete \"" + n + "\" from " + d + " at " + h + "?")) return;
+  try {
+    await DB.deleteDeptItem(h, d, n);
+    renderDepartments();
+  } catch(e) { alert("Error deleting: " + e.message); }
+}
+
+async function renderDepartments() {
+  const viewHosp = document.getElementById("dept-view-hosp").value;
+  try {
+    const allTargets = await DB.getDepartmentTargets(viewHosp || null);
+    const agg = {};
+    allTargets.forEach(row => {
+      if (!agg[row.department]) agg[row.department] = {};
+      if (!agg[row.department][row.name]) agg[row.department][row.name] = { have:0, target:0, hospital: row.hospital, id: row.id };
+      agg[row.department][row.name].have   += row.have;
+      agg[row.department][row.name].target += row.target;
+      agg[row.department][row.name].id = row.id;
+    });
+
+    const deptKeys   = Object.keys(agg);
+    const cardsGrid  = document.getElementById("dept-cards-grid");
+    const emptyEl    = document.getElementById("dept-empty");
+    const chartsWrap = document.getElementById("dept-charts-wrap");
+
+    if (!deptKeys.length) {
+      cardsGrid.innerHTML = ""; emptyEl.style.display = "block"; chartsWrap.style.display = "none"; return;
+    }
+    emptyEl.style.display = "none"; chartsWrap.style.display = "grid";
+
+    cardsGrid.innerHTML = deptKeys.map(dept => {
+      const items     = Object.entries(agg[dept]);
+      const totalHave = items.reduce((s,[,v]) => s + v.have, 0);
+      const totalTgt  = items.reduce((s,[,v]) => s + v.target, 0);
+      const pct       = totalTgt > 0 ? Math.round(totalHave / totalTgt * 100) : 0;
+      const fillColor = pct >= 80 ? "#4FC3F7" : pct >= 50 ? "#FFC107" : "#e74c3c";
+      return `<div class="dept-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="dept-name" style="margin-bottom:0;">${dept}</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="font-size:11px;color:rgba(255,255,255,0.3);">${items.length} item${items.length!==1?"s":""}</span>
+          </div>
+        </div>
+        ${items.map(([name, v]) => {
+          const icon    = getEquipIcon(name);
+          const itemPct = v.target > 0 ? Math.round(v.have/v.target*100) : 0;
+          const iColor  = itemPct >= 100 ? "#4FC3F7" : itemPct >= 50 ? "#FFC107" : "#e74c3c";
+          const rowId   = v.id || "";
+          const rowHosp = v.hospital || "";
+          return `<div class="dept-equip-row">
+            <span style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;">
+              <i class="fa-solid ${icon}" style="color:rgba(255,193,7,0.6);font-size:12px;width:14px;text-align:center;flex-shrink:0;"></i>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${name}</span>
+            </span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <span class="cnt-have">${v.have}</span>
+              <span class="cnt-sep">/</span>
+              <span class="cnt-need">${v.target}</span>
+              <span style="font-size:10px;padding:1px 6px;border-radius:10px;background:${iColor}18;color:${iColor};">${itemPct}%</span>
+              <div class="row-actions">
+                <button onclick="editDeptRow('${rowHosp}','${dept}','${name}',${v.have},${v.target})"
+                  style="padding:3px 8px;border-radius:5px;border:1px solid rgba(255,193,7,0.3);background:rgba(255,193,7,0.1);
+                  color:#FFC107;font-size:10px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;" title="Edit this entry">
+                  <i class="fa-solid fa-pen" style="font-size:9px;"></i>
+                </button>
+                <button onclick="deleteDeptRow('${rowId}','${name}','${dept}')"
+                  style="padding:3px 8px;border-radius:5px;border:1px solid rgba(231,76,60,0.3);background:rgba(231,76,60,0.1);
+                  color:#e74c3c;font-size:10px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;" title="Delete this entry">
+                  <i class="fa-solid fa-trash" style="font-size:9px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}
+        <div class="prog-label"><span>Overall Functionality</span><span style="color:${fillColor};font-weight:700;">${pct}%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${fillColor};"></div></div>
+      </div>`;
+    }).join("");
+
+    const labels  = deptKeys;
+    const haves   = deptKeys.map(d => Object.values(agg[d]).reduce((s,v) => s + v.have,   0));
+    const targets = deptKeys.map(d => Object.values(agg[d]).reduce((s,v) => s + v.target, 0));
+    const pcts    = deptKeys.map((d,i) => targets[i] > 0 ? Math.round(haves[i]/targets[i]*100) : 0);
+    const gaps    = deptKeys.map((d,i) => Math.max(0, targets[i] - haves[i]));
+
+    const barCtx = document.getElementById("barChart").getContext("2d");
+    if (barChartInst) barChartInst.destroy();
+    barChartInst = new Chart(barCtx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label:"Have", data:haves, backgroundColor:haves.map((h,i)=>pcts[i]>=80?"rgba(79,195,247,0.85)":pcts[i]>=50?"rgba(255,193,7,0.85)":"rgba(231,76,60,0.85)"), borderRadius:6, borderSkipped:false },
+          { label:"Target", data:targets, backgroundColor:"rgba(66,165,245,0.75)", borderRadius:6, borderSkipped:false, borderColor:"rgba(66,165,245,0.9)", borderWidth:1 }
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        interaction:{ mode:"index", intersect:false },
+        plugins: {
+          legend:{ labels:{ color:"rgba(255,255,255,0.5)", font:{ family:"Poppins", size:11 } } },
+          tooltip: {
+            backgroundColor:"rgba(10,10,10,0.92)", titleColor:"#FFC107", bodyColor:"rgba(255,255,255,0.75)",
+            borderColor:"rgba(255,193,7,0.3)", borderWidth:1, padding:12,
+            titleFont:{ family:"Poppins", size:13, weight:"600" }, bodyFont:{ family:"Poppins", size:12 },
+            callbacks: {
+              title: ctx => ctx[0].label,
+              label: ctx => {
+                const i = ctx.dataIndex;
+                if (ctx.datasetIndex === 0) {
+                  const items = Object.entries(agg[labels[i]]);
+                  const lines = [" Have: "+haves[i]+" / Target: "+targets[i], " Compliance: "+pcts[i]+"%","", " Equipment breakdown:"];
+                  items.forEach(([name,v]) => { const p=v.target>0?Math.round(v.have/v.target*100):0; lines.push(" • "+name+": "+v.have+"/"+v.target+" ("+p+"%)"); });
+                  return lines;
+                }
+                return " Target: "+targets[ctx.dataIndex];
+              }
+            }
+          }
+        },
+        scales: {
+          x:{ ticks:{ color:"rgba(255,255,255,0.5)", font:{family:"Poppins",size:10}, maxRotation:30 }, grid:{ color:"rgba(255,255,255,0.05)" } },
+          y:{ ticks:{ color:"rgba(255,255,255,0.5)", font:{family:"Poppins",size:11} }, grid:{ color:"rgba(255,255,255,0.05)" }, beginAtZero:true,
+              title:{ display:true, text:"Quantity", color:"rgba(255,255,255,0.3)", font:{family:"Poppins",size:11} } }
+        }
+      }
+    });
+
+    const pieCtx = document.getElementById("pieChart").getContext("2d");
+    if (pieChartInst) pieChartInst.destroy();
+    const colors = ["rgba(255,193,7,0.85)","rgba(79,195,247,0.85)","rgba(231,76,60,0.85)","rgba(76,175,80,0.85)","rgba(255,152,0,0.85)","rgba(156,39,176,0.85)","rgba(0,188,212,0.85)","rgba(239,83,80,0.85)","rgba(102,187,106,0.85)","rgba(66,165,245,0.85)"];
+    pieChartInst = new Chart(pieCtx, {
+      type:"doughnut",
+      data:{ labels, datasets:[{ data:pcts, backgroundColor:colors.slice(0,labels.length), borderColor:"rgba(0,0,0,0.4)", borderWidth:2, hoverOffset:14 }] },
+      options: {
+        responsive:true, maintainAspectRatio:false, cutout:"55%",
+        plugins: {
+          legend:{ display:false },
+          tooltip: {
+            backgroundColor:"rgba(10,10,10,0.92)", titleColor:"#FFC107", bodyColor:"rgba(255,255,255,0.75)",
+            borderColor:"rgba(255,193,7,0.3)", borderWidth:1, padding:12,
+            titleFont:{ family:"Poppins", size:13, weight:"600" }, bodyFont:{ family:"Poppins", size:12 },
+            callbacks: {
+              title: ctx => ctx[0].label,
+              label: ctx => {
+                const i = ctx.dataIndex;
+                const items = Object.entries(agg[labels[i]]);
+                const lines = [" Compliance: "+pcts[i]+"%", " Have: "+haves[i]+"  |  Target: "+targets[i], " Gap: "+gaps[i]+" unit"+(gaps[i]!==1?"s":"")+" short","", " Equipment:"];
+                items.forEach(([name,v]) => { const p=v.target>0?Math.round(v.have/v.target*100):0; lines.push(" • "+name+": "+v.have+"/"+v.target+" ("+p+"%)"); });
+                return lines;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const legendWrap = document.getElementById("pie-legend");
+    if (legendWrap) {
+      legendWrap.innerHTML = labels.map((label,i) => {
+        const pct   = pcts[i];
+        const col   = colors[i % colors.length];
+        const badge = pct >= 80 ? "#4FC3F7" : pct >= 50 ? "#FFC107" : "#e74c3c";
+        const have  = haves[i];
+        const tgt   = targets[i];
+        const gap   = Math.max(0, tgt - have);
+        return `<div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:8px;cursor:default;" title="${label}: ${have} have / ${tgt} target — ${gap} unit${gap!==1?'s':''} short">
+          <span style="width:12px;height:12px;border-radius:3px;background:${col};flex-shrink:0;"></span>
+          <span style="font-size:12px;color:rgba(255,255,255,0.75);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${label}</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.35);white-space:nowrap;">${have}/${tgt}</span>
+          <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:${badge}18;color:${badge};border:1px solid ${badge}44;white-space:nowrap;">${pct}%</span>
+        </div>`;
+      }).join("");
+    }
+
+  } catch(e) {
+    console.error("renderDepartments error:", e);
+    document.getElementById("dept-empty").style.display = "block";
+    document.getElementById("dept-empty").innerHTML = `<div class="empty-state" style="color:#e74c3c;"><i class="fa-solid fa-circle-xmark" style="font-size:28px;margin-bottom:10px;display:block;"></i>Error loading chart data: ${e.message}</div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   TECHNICIAN ASSIGNMENTS
+═══════════════════════════════════════════ */
+async function renderAssignments() {
+  const techList = [
+    {init:"LG",name:"Lesley Green Thompson",  role:"Senior Biomedical Engineer",color:"#FFC107",note:"Also responsible for Inventory"},
+    {init:"TN",name:"Tinashe Nyakurimwa",      role:"Biomedical Technician",      color:"#4FC3F7",note:""},
+    {init:"JM",name:"Jonathan Mawadza",        role:"Biomedical Technician",      color:"#4CAF50",note:""},
+    {init:"NK",name:"Nyaradzo Kamudende",      role:"Biomedical Technician",      color:"#FF9800",note:""},
+    {init:"AC",name:"Adonia Chitevere",        role:"Biomedical Technician",      color:"#e74c3c",note:""},
+    {init:"SM",name:"Sam Maremera",            role:"Biomedical Technician",      color:"#42A5F5",note:""},
+  ];
+  try {
+    const allocations = await DB.getAllocations();
+    document.getElementById("assign-cards").innerHTML = techList.map(t => {
+      const alloc   = allocations.find(a => a.technician === t.name);
+      const hospitals = alloc ? alloc.hospitals  || [] : [];
+      const depts     = alloc ? alloc.departments || [] : [];
+      return `<div style="background:rgba(255,255,255,0.04);border:1px solid ${t.color}33;border-radius:12px;padding:18px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div style="width:46px;height:46px;border-radius:50%;background:${t.color}22;border:2px solid ${t.color}55;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:${t.color};flex-shrink:0;">${t.init}</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:#fff;">${t.name}</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.45);">${t.role}</div>
+            ${t.note ? `<div style="font-size:11px;color:${t.color};margin-top:2px;"><i class="fa-solid fa-star" style="margin-right:4px;"></i>${t.note}</div>` : ""}
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Hospitals</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${hospitals.map(h => {
+              const isChinhoyi = h === "Chinhoyi Hospital";
+              return `<span style="font-size:11px;padding:3px 9px;border-radius:5px;background:${t.color}18;border:1px solid ${t.color}${isChinhoyi?"77":"33"};color:${t.color};${isChinhoyi?"font-weight:600;":""}">${h}</span>`;
+            }).join("")}
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Chinhoyi Departments</div>
+          ${depts.map((d,i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+            <span style="width:18px;height:18px;border-radius:50%;background:${t.color}22;border:1px solid ${t.color}44;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:${t.color};flex-shrink:0;">${i+1}</span>
+            <span style="font-size:12px;color:rgb(203,196,196);">${d}</span>
+          </div>`).join("")}
+        </div>
+      </div>`;
+    }).join("");
+
+    const rows = [];
+    allocations.forEach(a => {
+      const t = techList.find(t => t.name === a.technician);
+      (a.departments || []).forEach(dept => rows.push({dept, tech: a.technician, init: t ? t.init : "?", color: t ? t.color : "#aaa", role: t ? t.role : "—"}));
+    });
+
+    document.getElementById("dept-assign-table").innerHTML = rows.map((d,i) => `<tr>
+      <td style="color:rgba(255,255,255,0.35);font-size:12px;">${String(i+1).padStart(2,"0")}</td>
+      <td style="font-weight:600;color:#fff;">${d.dept}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:7px;">
+        <span style="width:24px;height:24px;border-radius:50%;background:${d.color}22;border:1px solid ${d.color}44;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:${d.color};">${d.init}</span>
+        ${d.tech}
+      </span></td>
+      <td><span style="font-size:11px;color:${d.color};">${d.role}</span></td>
+    </tr>`).join("") || '<tr><td colspan="4" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No assignments loaded.</td></tr>';
+
+  } catch(e) {
+    document.getElementById("assign-cards").innerHTML = `<div style="color:#e74c3c;padding:20px;">Error: ${e.message}</div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   FAULT REQUESTS
+═══════════════════════════════════════════ */
+async function renderRequests() {
+  try {
+    const all = await DB.getFaults();
+    document.getElementById("req-body").innerHTML = all.length
+      ? all.map(r => {
+          const c = HOSP_COLORS[r.hospital] || "#FFC107";
+          return `<tr>
+            <td style="color:#FFC107;font-weight:600;">${r.ref}</td>
+            <td><span style="color:${c};font-weight:600;">${r.hospital}</span></td>
+            <td>${r.department||"—"}</td>
+            <td>${r.equipment_name||"—"}</td>
+            <td>${r.fault_type||"—"}</td>
+            <td>${r.reported_by||"—"}</td>
+            <td>${r.date||"—"}</td>
+            <td>${r.assigned_to||"Unassigned"}</td>
+            <td>${pill(r.status)}</td>
+          </tr>`;
+        }).join("")
+      : '<tr><td colspan="9" class="empty-state">No fault requests yet.</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════════════════════════════════════════
+   WORKSHOP
+═══════════════════════════════════════════ */
+async function renderWorkshop() {
+  try {
+    const [recv, coll] = await Promise.all([DB.getReceival(), DB.getCollection()]);
+    const recvBody = document.getElementById("recv-body");
+    recvBody.innerHTML = recv.length
+      ? recv.map(r => {
+          const hasSop = r.sop && (r.sop.type || r.sop.steps);
+          const outcomeColor = !r.sop?.outcome ? "" : r.sop.outcome.startsWith("Pass") ? "#4FC3F7"
+            : r.sop.outcome.startsWith("Fail") ? "#e74c3c" : r.sop.outcome.startsWith("Partial") ? "#FFC107" : "";
+          return `<tr>
+            <td>${r.date||"—"}</td>
+            <td style="color:#FFC107;font-weight:600;">${r.machine_name||r.model||"—"}</td>
+            <td>${r.hospital||"—"}</td>
+            <td>${r.received_by||"—"}</td>
+            <td>${pill(r.status)}</td>
+            <td>${hasSop
+              ? `<button class="abtn ab-edit" onclick="toggleChiefSOP('csop-${r.id}')" style="font-size:11px;background:rgba(255,193,7,0.12);color:#FFC107;border:1px solid rgba(255,193,7,0.25);">View SOP</button>`
+              : `<span style="font-size:11px;color:rgba(255,255,255,0.2);">No SOP</span>`}
+            </td>
+          </tr>
+          ${hasSop ? `<tr id="csop-${r.id}" style="display:none;">
+            <td colspan="6"><div style="margin:8px 12px;padding:14px;background:rgba(255,193,7,0.03);border:1px solid rgba(255,193,7,0.15);border-radius:10px;font-size:12px;">
+              <div style="color:#FFC107;font-weight:600;margin-bottom:8px;">SOP — ${r.machine_name||r.model}</div>
+              <strong style="color:rgba(255,255,255,0.6);">Type:</strong> ${r.sop.type||"—"} &nbsp;|&nbsp;
+              <strong style="color:rgba(255,255,255,0.6);">By:</strong> ${r.sop.by||"—"} &nbsp;|&nbsp;
+              <strong style="color:rgba(255,255,255,0.6);">Outcome:</strong> <span style="color:${outcomeColor||"#fff"};">${r.sop.outcome||"—"}</span>
+              ${r.sop.steps ? `<div style="margin-top:10px;white-space:pre-line;background:rgba(0,0,0,0.25);padding:10px;border-radius:8px;color:rgba(255,255,255,0.7);line-height:1.7;">${r.sop.steps}</div>` : ""}
+              ${r.sop.remarks ? `<div style="margin-top:8px;color:rgba(255,193,7,0.8);">${r.sop.remarks}</div>` : ""}
+            </div></td>
+          </tr>` : ""}`;
+        }).join("")
+      : '<tr><td colspan="6" class="empty-state">No receival entries yet.</td></tr>';
+
+    document.getElementById("coll-body").innerHTML = coll.length
+      ? coll.map(c => `<tr>
+          <td>${c.date||"—"}</td><td>${c.model||"—"}</td><td>${c.hospital||"—"}</td>
+          <td>${c.handed_by||"—"}</td><td>${pill(c.condition?.split("—")[0]?.trim()||c.condition)}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="5" class="empty-state">No collection entries.</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+function toggleChiefSOP(id) {
+  const row = document.getElementById(id);
+  if (row) row.style.display = row.style.display === "none" ? "table-row" : "none";
+}
+
+/* ═══════════════════════════════════════════
+   INVENTORY
+═══════════════════════════════════════════ */
+async function renderInventory() {
+  try {
+    const list = await DB.getInventory();
+    const items = ["BP Cuffs","Suction Bottles","ECG Leads","Batteries","Laryngoscopes","Suction Pipes","Paint"];
+    const icons = {"BP Cuffs":"fa-heart-pulse","Suction Bottles":"fa-flask","ECG Leads":"fa-plug","Batteries":"fa-battery-full","Laryngoscopes":"fa-stethoscope","Suction Pipes":"fa-pipe-section","Paint":"fa-fill-drip"};
+    const counts = {};
+    items.forEach(i => counts[i] = 0);
+    list.forEach(x => { if (counts[x.item] !== undefined) counts[x.item] += +x.qty; });
+    document.getElementById("inv-stats-row").innerHTML = Object.entries(counts).map(([k,v]) =>
+      `<div class="stat-card"><div class="si"><i class="fa-solid ${icons[k]||"fa-box"}"></i></div><div class="sv">${v}</div><div class="sl">${k}</div></div>`
+    ).join("");
+    document.getElementById("stk-body").innerHTML = list.length
+      ? list.map(i => {
+          const HOSP_C = {"Chinhoyi Hospital":"#4FC3F7","Banket":"#FF7043","Karoi":"#FF9800","St Ruperts":"#EF5350"};
+          const c = HOSP_C[i.hospital]||"#FFC107";
+          return `<tr>
+            <td>${i.date||"—"}</td>
+            <td style="font-weight:600;color:#fff;">${i.item}</td>
+            <td style="font-size:16px;font-weight:700;color:#FFC107;">${i.qty}</td>
+            <td><span style="color:${c};font-weight:600;">${i.hospital||"—"}</span></td>
+            <td><span style="font-size:11px;color:rgba(255,193,7,0.7);">${i.dept||"—"}</span></td>
+            <td>${i.issued_by||"—"}</td>
+            <td>${i.received_by||"—"}</td>
+          </tr>`;
+        }).join("")
+      : '<tr><td colspan="7" class="empty-state">No entries yet.</td></tr>';
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════════════════════════════════════════
+   REASSIGNMENT EDITOR
+═══════════════════════════════════════════ */
+const ALL_HOSPITALS_LIST = [
+  "Chinhoyi Hospital","Chidamoyo Mission","Kariba","Karoi",
+  "Norton Hospital","Sanyati Baptist Mission","Chegutu Hospital",
+  "Father Ohea","Siyakobvu","St Ruperts","St Michaels",
+  "Makonde Christian","Kadoma General","Banket"
+];
+const ALL_DEPTS_LIST = [
+  "Casualty / Emergency","Theatre","Dental","OPD","Private Ward","Main Theatre",
+  "X-Ray","Radiology","Maternity","Mother & Child",
+  "ICU","Paediatric","Female Medical","Isolation Ward","Medical Ward",
+  "Gynaecology","C.S.S.D","Female Surgical",
+  "Rehabilitation","Labour Ward",
+  "Male Medical","Renal Plant","Laboratory","Male Surgical",
+];
+const REASSIGN_TECHS = [
+  {init:"LG",name:"Lesley Green Thompson",  color:"#FFC107"},
+  {init:"TN",name:"Tinashe Nyakurimwa",      color:"#4FC3F7"},
+  {init:"JM",name:"Jonathan Mawadza",        color:"#4CAF50"},
+  {init:"NK",name:"Nyaradzo Kamudende",      color:"#FF9800"},
+  {init:"AC",name:"Adonia Chitevere",        color:"#e74c3c"},
+  {init:"SM",name:"Sam Maremera",            color:"#42A5F5"},
+];
+
+let _editingTech = null;
+let _allocCache  = [];
+
+async function initReassignEditor() {
+  _allocCache = await DB.getAllocations();
+  document.getElementById("tech-selector-tabs").innerHTML = REASSIGN_TECHS.map(t =>
+    `<button id="rtab-${t.init}" onclick="selectEditTech('${t.name}')"
+      style="padding:8px 16px;border-radius:8px;border:1px solid ${t.color}44;background:transparent;
+      color:${t.color};font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;cursor:pointer;
+      transition:all 0.15s;display:flex;align-items:center;gap:7px;">
+      <span style="width:26px;height:26px;border-radius:50%;background:${t.color}22;border:1px solid ${t.color}44;
+        display:inline-flex;align-items:center;justify-content:center;font-size:10px;">${t.init}</span>
+      ${t.name.split(" ")[0]}
+    </button>`
+  ).join("");
+}
+
+function selectEditTech(techName) {
+  _editingTech = techName;
+  const t       = REASSIGN_TECHS.find(x => x.name === techName);
+  const alloc   = _allocCache.find(a => a.technician === techName);
+  const hospArr = alloc ? alloc.hospitals   : ["Chinhoyi Hospital"];
+  const deptArr = alloc ? alloc.departments : [];
+
+  REASSIGN_TECHS.forEach(tt => {
+    const btn = document.getElementById("rtab-" + tt.init);
+    if (!btn) return;
+    btn.style.background  = tt.name === techName ? tt.color + "22" : "transparent";
+    btn.style.borderColor = tt.name === techName ? tt.color : tt.color + "44";
+    btn.style.boxShadow   = tt.name === techName ? "0 0 10px " + tt.color + "44" : "none";
+  });
+
+  document.getElementById("hosp-checkboxes").innerHTML = ALL_HOSPITALS_LIST
+    .filter(h => h !== "Chinhoyi Hospital")
+    .map(h => {
+      const checked = hospArr.includes(h);
+      return `<label style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;
+        background:${checked ? t.color+"12" : "rgba(0,0,0,0.2)"};
+        border:1px solid ${checked ? t.color+"44" : "rgba(255,255,255,0.05)"};
+        cursor:pointer;font-size:12px;color:${checked ? "#fff" : "rgba(255,255,255,0.5)"};
+        transition:all 0.15s;" id="hlbl-${h.replace(/\W/g,'_')}">
+        <input type="checkbox" id="hchk-${h.replace(/\W/g,'_')}" ${checked?"checked":""}
+          style="accent-color:${t.color};" onchange="refreshImpact()">
+        <i class="fa-solid fa-hospital" style="color:${checked?t.color:"rgba(255,255,255,0.2)"};font-size:12px;"></i>
+        ${h}
+      </label>`;
+    }).join("");
+
+  document.getElementById("dept-checkboxes").innerHTML = ALL_DEPTS_LIST.map(d => {
+    const checked = deptArr.some(x => x.toLowerCase() === d.toLowerCase());
+    return `<label style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px;
+      background:${checked ? t.color+"12" : "rgba(0,0,0,0.2)"};
+      border:1px solid ${checked ? t.color+"44" : "rgba(255,255,255,0.05)"};
+      cursor:pointer;font-size:12px;color:${checked ? "#fff" : "rgba(255,255,255,0.5)"};" id="dlbl-${d.replace(/\W/g,'_')}">
+      <input type="checkbox" id="dchk-${d.replace(/\W/g,'_')}" ${checked?"checked":""}
+        style="accent-color:${t.color};">
+      ${d}
+    </label>`;
+  }).join("");
+
+  document.getElementById("reassign-editor").style.display = "block";
+  refreshImpact();
+}
+
+async function refreshImpact() {
+  const hosps = getCheckedHospitals();
+  const depts = getCheckedDepts();
+  try {
+    const all = await DB.getEquipment();
+    const visible = all.filter(e => {
+      if (e.hospital === "Chinhoyi Hospital")
+        return depts.some(d => d.toLowerCase() === (e.dept||"").toLowerCase());
+      return hosps.includes(e.hospital);
+    });
+    const impactEl = document.getElementById("reassign-impact");
+    impactEl.style.display = "block";
+    document.getElementById("reassign-impact-text").innerHTML =
+      `After saving: <strong style="color:#FFC107;">${_editingTech?.split(" ")[0]}</strong> will see
+      <strong style="color:#fff;">${visible.length} equipment items</strong> across
+      <strong style="color:#fff;">${hosps.length} hospital${hosps.length!==1?"s":""}</strong>
+      + Chinhoyi (${depts.length} dept${depts.length!==1?"s":""}).`;
+
+    const previewWrap = document.getElementById("reassign-equip-preview");
+    const previewList = document.getElementById("reassign-equip-list");
+    if (visible.length > 0 && previewList) {
+      previewWrap.style.display = "block";
+      const t = REASSIGN_TECHS.find(x => x.name === _editingTech);
+      const col = t ? t.color : "#FFC107";
+      previewList.innerHTML = visible.slice(0,30).map(e => `
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;background:rgba(0,0,0,0.2);border-radius:6px;font-size:12px;">
+          <span style="width:7px;height:7px;border-radius:50%;background:${col};flex-shrink:0;"></span>
+          <span style="color:#fff;font-weight:600;">${e.name}</span>
+          <span style="color:rgba(255,255,255,0.35);font-size:11px;">${e.dept||""}</span>
+          <span style="margin-left:auto;color:${col};font-size:11px;">${e.hospital}</span>
+        </div>`).join("") +
+        (visible.length > 30 ? `<div style="padding:6px 10px;font-size:11px;color:rgba(255,255,255,0.3);">...and ${visible.length-30} more</div>` : "");
+    } else if (previewWrap) {
+      previewWrap.style.display = "none";
+    }
+  } catch(_) {}
+}
+
+function getCheckedHospitals() {
+  const checked = ["Chinhoyi Hospital"];
+  ALL_HOSPITALS_LIST.filter(h => h !== "Chinhoyi Hospital").forEach(h => {
+    const chk = document.getElementById("hchk-" + h.replace(/\W/g,'_'));
+    if (chk && chk.checked) checked.push(h);
+  });
+  return checked;
+}
+
+function getCheckedDepts() {
+  const checked = [];
+  ALL_DEPTS_LIST.forEach(d => {
+    const chk = document.getElementById("dchk-" + d.replace(/\W/g,'_'));
+    if (chk && chk.checked) checked.push(d);
+  });
+  return checked;
+}
+
+async function saveReassignment() {
+  if (!_editingTech) return alert("Select a technician first.");
+  const hospitals   = getCheckedHospitals();
+  const departments = getCheckedDepts();
+  try {
+    await DB.saveAllocation(_editingTech, hospitals, departments);
+    const idx = _allocCache.findIndex(a => a.technician === _editingTech);
+    if (idx >= 0) _allocCache[idx] = { technician: _editingTech, hospitals, departments };
+    else _allocCache.push({ technician: _editingTech, hospitals, departments });
+
+    const allEquip = await DB.getEquipment();
+    const toReassign = allEquip.filter(e => {
+      if (e.hospital === "Chinhoyi Hospital")
+        return departments.some(d => d.toLowerCase() === (e.dept||"").toLowerCase());
+      return hospitals.filter(h => h !== "Chinhoyi Hospital").includes(e.hospital);
+    });
+    const needsUpdate = toReassign.filter(e => e.assigned_to !== _editingTech);
+    for (const e of needsUpdate) {
+      try {
+        await fetch(`${DB._url}/rest/v1/equipment?id=eq.${e.id}`, {
+          method: "PATCH",
+          headers: { "apikey": DB._key, "Authorization": `Bearer ${DB._key}`, "Content-Type": "application/json", "Prefer": "return=minimal" },
+          body: JSON.stringify({ assigned_to: _editingTech }),
+        });
+      } catch(_) {}
+    }
+
+    const msg = document.getElementById("reassign-save-msg");
+    msg.style.display = "flex";
+    setTimeout(() => msg.style.display = "none", 3500);
+    renderAssignments();
+    setTimeout(() => refreshImpact(), 500);
+  } catch(e) {
+    alert("Error saving: " + e.message);
+  }
+}
+
+/* ── Init ── */
+renderOverview();
+
+function logout() {
+  const _lc = supabase.createClient(
+    "https://eyglitqkxwdkutsteojh.supabase.co",
+    "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK",
+    { auth:{ storage:sessionStorage }}
+  );
+  _lc.auth.signOut().finally(() => { sessionStorage.clear(); window.location.href = "index.html"; });
+}
+</script>
+</body>
+</html>

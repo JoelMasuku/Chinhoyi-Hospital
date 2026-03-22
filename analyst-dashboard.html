@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BME — Data Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+.app{display:flex;height:100vh;flex-direction:column;}
+.top-header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(0,0,0,0.65);border-bottom:1px solid rgba(167,139,250,0.25);flex-shrink:0;}
+.brand{color:#a78bfa;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.analyst-badge-hdr{background:rgba(167,139,250,0.12);color:#a78bfa;font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;border:1px solid rgba(167,139,250,0.3);display:flex;align-items:center;gap:6px;}
+.hdr-right{display:flex;align-items:center;gap:14px;}
+.logout-btn{background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);padding:7px 14px;border-radius:8px;cursor:pointer;font-family:'Poppins',sans-serif;font-size:12px;display:flex;align-items:center;gap:7px;transition:all 0.15s;}
+.logout-btn:hover{border-color:#e74c3c;color:#e74c3c;}
+.body-wrap{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:230px;flex-shrink:0;background:rgba(0,0,0,0.5);border-right:1px solid rgba(167,139,250,0.12);padding:16px 0;display:flex;flex-direction:column;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;font-size:13px;cursor:pointer;color:rgba(255,255,255,0.5);border-left:3px solid transparent;transition:all 0.15s;}
+.nav-item:hover{background:rgba(167,139,250,0.06);color:#fff;}
+.nav-item.active{color:#a78bfa;border-left-color:#a78bfa;background:rgba(167,139,250,0.1);font-weight:600;}
+.nav-item i{width:18px;text-align:center;}
+.nav-section{padding:10px 20px 4px;font-size:10px;color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:1px;}
+.sb-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(167,139,250,0.1);}
+.sb-footer .sf-name{font-size:13px;color:#a78bfa;font-weight:600;}
+.sb-footer .sf-role{font-size:11px;color:rgba(167,139,250,0.6);}
+.main-area{flex:1;overflow-y:auto;padding:24px;}
+.page{display:none;}.page.active{display:block;}
+.pg-title{font-size:20px;font-weight:700;color:#a78bfa;margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+.pg-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:22px;}
+.dpanel{background:rgba(255,255,255,0.03);border:1px solid rgba(167,139,250,0.1);border-radius:12px;padding:20px;margin-bottom:18px;}
+.dpanel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.dpanel-head h3{font-size:14px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(167,139,250,0.12);border-radius:10px;padding:16px;}
+.stat-card .si{font-size:22px;color:#a78bfa;margin-bottom:8px;}
+.stat-card .sv{font-size:26px;font-weight:700;color:#fff;}
+.stat-card .sl{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px;}
+
+/* Import tool styles */
+.hosp-grid-sel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.hosp-btn{padding:9px 12px;border-radius:8px;border:1px solid rgba(167,139,250,0.15);background:transparent;color:rgba(255,255,255,0.5);font-family:'Poppins',sans-serif;font-size:12px;cursor:pointer;transition:all 0.15s;text-align:left;}
+.hosp-btn:hover{border-color:rgba(167,139,250,0.4);color:#fff;}
+.hosp-btn.sel{border-color:#a78bfa;background:rgba(167,139,250,0.15);color:#a78bfa;font-weight:600;}
+.progress-wrap{margin-bottom:20px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:6px;}
+.progress-bar{height:6px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#a78bfa,#c4b5fd);border-radius:99px;transition:width 0.4s ease;}
+.equip-table{width:100%;border-collapse:collapse;font-size:12px;}
+.equip-table th{padding:10px 12px;text-align:left;color:#a78bfa;border-bottom:1px solid rgba(167,139,250,0.15);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.equip-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgb(203,196,196);vertical-align:middle;}
+.equip-table tr:hover td{background:rgba(167,139,250,0.03);}
+.mini-sel{background:#111;border:1px solid rgba(167,139,250,0.15);color:#a78bfa;padding:5px 8px;border-radius:6px;font-family:'Poppins',sans-serif;font-size:11px;outline:none;max-width:150px;}
+.btn-import{padding:12px 28px;background:#a78bfa;color:#000;border:none;border-radius:10px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.15s;}
+.btn-import:hover{background:#c4b5fd;}
+.btn-import:disabled{opacity:0.4;cursor:not-allowed;}
+.btn-sec{padding:10px 18px;background:transparent;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s;}
+.btn-sec:hover{border-color:rgba(167,139,250,0.4);color:#fff;}
+.sel-all-row{display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(167,139,250,0.05);border-radius:8px;margin-bottom:10px;font-size:12px;color:rgba(255,255,255,0.5);}
+.sel-all-row input{accent-color:#a78bfa;}
+.row-check{width:16px;height:16px;accent-color:#a78bfa;cursor:pointer;}
+.img-cell{width:44px;height:44px;border-radius:6px;overflow:hidden;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.2);font-size:16px;flex-shrink:0;}
+.img-cell img{width:44px;height:44px;object-fit:cover;display:block;}
+.tech-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;}
+.result-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px;}
+.ri-ok{color:#4FC3F7;}.ri-err{color:#e74c3c;}
+.dept-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;background:rgba(167,139,250,0.1);color:#a78bfa;border:1px solid rgba(167,139,250,0.25);}
+.warn-box{padding:12px 16px;background:rgba(255,193,7,0.07);border:1px solid rgba(255,193,7,0.2);border-radius:8px;color:#FFC107;font-size:12px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;}
+
+/* Data overview table */
+.dtable{width:100%;border-collapse:collapse;font-size:13px;}
+.dtable th{padding:10px 12px;text-align:left;color:#a78bfa;border-bottom:1px solid rgba(167,139,250,0.15);font-size:12px;font-weight:600;}
+.dtable td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgb(203,196,196);}
+.dtable tr:hover td{background:rgba(167,139,250,0.03);}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.p-green{background:rgba(79,195,247,0.15);color:#4FC3F7;}
+.p-amber{background:rgba(255,193,7,0.15);color:#FFC107;}
+.p-red{background:rgba(231,76,60,0.15);color:#e74c3c;}
+.p-gray{background:rgba(255,255,255,0.07);color:#aaa;}
+.srch{background:#111;border:1px solid rgba(167,139,250,0.15);color:#a78bfa;padding:8px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;outline:none;width:200px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.fa-spin{animation:spin 1s linear infinite;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Header -->
+<div class="top-header">
+  <div class="brand">
+    <i class="fa-solid fa-chart-column"></i> BME Data Analyst
+    <span class="analyst-badge-hdr"><i class="fa-solid fa-database"></i> Full Read Access</span>
+  </div>
+  <div class="hdr-right">
+    <div id="db-status" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+      <span style="width:8px;height:8px;border-radius:50%;background:#888;display:inline-block;"></span>
+      <span style="font-size:11px;color:#888;">Checking...</span>
+    </div>
+    <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+</div>
+
+<div class="body-wrap">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="nav(this,'overview')"><i class="fa-solid fa-gauge-high"></i> Dashboard</div>
+    <div class="nav-section">Import</div>
+    <div class="nav-item" onclick="nav(this,'import')"><i class="fa-solid fa-file-import"></i> Import from Excel</div>
+    <div class="nav-section">Data</div>
+    <div class="nav-item" onclick="nav(this,'equipment')"><i class="fa-solid fa-hospital-user"></i> All Equipment</div>
+    <div class="nav-item" onclick="nav(this,'hospitals')"><i class="fa-solid fa-hospital"></i> Hospitals</div>
+    <div class="nav-item" onclick="nav(this,'manage')" style="color:rgba(231,76,60,0.7);"><i class="fa-solid fa-trash-can"></i> Manage / Delete Data</div>
+    <div class="sb-footer">
+      <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:4px;">Logged in as</div>
+      <div class="sf-name">Data Analyst</div>
+      <div class="sf-role"><i class="fa-solid fa-chart-column" style="margin-right:4px;font-size:10px;"></i>Read + Import Access</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-area">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="pg-title"><i class="fa-solid fa-chart-column"></i> Analyst Dashboard</div>
+      <div class="pg-sub">Network-wide overview of equipment data — read only.</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-hospital"></i></div><div class="sv">14</div><div class="sl">Hospitals</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-hospital-user"></i></div><div class="sv" id="ov-total">—</div><div class="sl">Total Equipment</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-circle-check" style="color:#4FC3F7;"></i></div><div class="sv" id="ov-op">—</div><div class="sl">Operational</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-triangle-exclamation" style="color:#FFC107;"></i></div><div class="sv" id="ov-pending">—</div><div class="sl">Fault Requests</div></div>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-hospital" style="color:#a78bfa;"></i> Equipment by Hospital</h3></div>
+        <div id="ov-hosp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;"></div>
+      </div>
+    </div>
+
+    <!-- IMPORT -->
+    <div class="page" id="page-import">
+      <div class="pg-title"><i class="fa-solid fa-file-import"></i> Import from Excel</div>
+      <div class="pg-sub">Bulk-import equipment from your inventory Excel file into Supabase.</div>
+
+      <!-- Step indicator -->
+      <div style="display:flex;gap:0;margin-bottom:24px;" id="step-tabs">
+        <div class="step-tab active" id="stab1" style="flex:1;padding:10px;text-align:center;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.3);border-radius:10px 0 0 10px;cursor:pointer;" onclick="showStep(1)">
+          <div style="font-size:10px;color:#a78bfa;">Step 1</div><div style="font-size:12px;font-weight:600;color:#fff;">Select Hospital</div>
+        </div>
+        <div class="step-tab" id="stab2" style="flex:1;padding:10px;text-align:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:0;cursor:pointer;" onclick="showStep(2)">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);">Step 2</div><div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);">Review & Edit</div>
+        </div>
+        <div class="step-tab" id="stab3" style="flex:1;padding:10px;text-align:center;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:0 10px 10px 0;cursor:pointer;" onclick="showStep(3)">
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);">Step 3</div><div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);">Import</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="prog-label">Select a hospital to begin</span><span id="prog-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="imp-step1">
+        <div class="dpanel">
+          <div class="dpanel-head"><h3><i class="fa-solid fa-hospital"></i> Select Hospital</h3></div>
+          <div class="hosp-grid-sel" id="hosp-btns"></div>
+        </div>
+        <div style="text-align:right;">
+          <button class="btn-import" id="step1-next" onclick="goStep2()" disabled>
+            <i class="fa-solid fa-arrow-right"></i> Continue to Review
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="imp-step2" style="display:none;">
+        <div style="display:flex;gap:14px;padding:14px 18px;background:rgba(167,139,250,0.05);border:1px solid rgba(167,139,250,0.12);border-radius:10px;margin-bottom:16px;flex-wrap:wrap;" id="imp-stats"></div>
+        <div class="warn-box"><i class="fa-solid fa-triangle-exclamation" style="margin-top:1px;flex-shrink:0;"></i><div><strong>Review before importing.</strong> Technician assignments are pre-filled from the allocation rules. Images are fetched automatically from the web. Uncheck any rows to skip.</div></div>
+        <div class="dpanel">
+          <div class="dpanel-head"><h3><i class="fa-solid fa-list-check"></i> Equipment to Import</h3></div>
+          <div class="sel-all-row">
+            <input type="checkbox" id="chk-all" checked onchange="toggleAll(this.checked)">
+            <label for="chk-all" style="cursor:pointer;color:rgba(255,255,255,0.6);">Select / Deselect All</label>
+            <span id="sel-count" style="margin-left:auto;color:#a78bfa;font-weight:600;"></span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="equip-table">
+              <thead><tr>
+                <th style="width:36px;"></th>
+                <th>Img</th>
+                <th>Equipment Name</th>
+                <th>Department</th>
+                <th>Assigned Technician</th>
+                <th>Model</th><th>Serial No.</th>
+                <th>Status</th>
+              </tr></thead>
+              <tbody id="equip-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;">
+          <button class="btn-import" id="import-btn" onclick="startImport()"><i class="fa-solid fa-cloud-arrow-up"></i> Import to Supabase</button>
+          <button class="btn-sec" onclick="goStep1()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+          <span id="import-status" style="font-size:12px;color:rgba(255,255,255,0.4);"></span>
+        </div>
+      </div>
+
+      <!-- Step 3: Results -->
+      <div id="imp-step3" style="display:none;">
+        <div class="dpanel" style="border-color:rgba(79,195,247,0.2);">
+          <div style="font-size:16px;font-weight:700;color:#4FC3F7;margin-bottom:12px;"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Import Complete!</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;" id="result-stats"></div>
+        </div>
+        <div class="dpanel">
+          <div class="dpanel-head"><h3><i class="fa-solid fa-scroll"></i> Import Log</h3></div>
+          <div style="max-height:320px;overflow-y:auto;" id="result-log"></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+          <button class="btn-import" onclick="nav(document.querySelector('.nav-item'),'overview')"><i class="fa-solid fa-gauge-high"></i> Go to Dashboard</button>
+          <button class="btn-sec" onclick="resetImport()"><i class="fa-solid fa-rotate-left"></i> Import Another Hospital</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGE / DELETE DATA -->
+    <div class="page" id="page-manage">
+      <div class="pg-title"><i class="fa-solid fa-trash-can" style="color:#e74c3c;"></i> Manage &amp; Delete Data</div>
+      <div class="pg-sub">Remove imported equipment records from Supabase. <strong style="color:#e74c3c;">This is permanent and cannot be undone.</strong></div>
+
+      <!-- Warning banner -->
+      <div style="padding:14px 18px;background:rgba(231,76,60,0.08);border:1px solid rgba(231,76,60,0.3);border-radius:10px;margin-bottom:22px;display:flex;gap:12px;align-items:flex-start;font-size:13px;color:rgba(231,76,60,0.85);">
+        <i class="fa-solid fa-triangle-exclamation" style="margin-top:1px;flex-shrink:0;font-size:16px;"></i>
+        <div>
+          <strong>Use with care.</strong> Deleting equipment records will also remove them from all engineer dashboards, fault reports linked to them may break, and maintenance schedules will be affected.
+          Always confirm before deleting.
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div id="manage-stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:22px;"></div>
+
+      <!-- Delete by Hospital -->
+      <div class="dpanel" style="border-color:rgba(231,76,60,0.2);margin-bottom:16px;">
+        <div class="dpanel-head">
+          <h3><i class="fa-solid fa-hospital" style="color:#e74c3c;margin-right:8px;"></i>Delete All Equipment for a Hospital</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <select id="del-hosp-sel" class="srch" style="width:250px;color:#fff;">
+            <option value="">-- Select Hospital --</option>
+            <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option>
+            <option>Kariba</option><option>Karoi</option><option>Norton Hospital</option>
+            <option>Sanyati Baptist Mission</option><option>Chegutu Hospital</option>
+            <option>Father Ohea</option><option>Siyakobvu</option><option>St Ruperts</option>
+            <option>St Michaels</option><option>Makonde Christian</option>
+            <option>Kadoma General</option><option>Banket</option>
+          </select>
+          <div id="del-hosp-count" style="font-size:13px;color:rgba(255,255,255,0.4);min-width:120px;"></div>
+          <button onclick="deleteByHospital()" id="del-hosp-btn"
+            style="padding:10px 20px;background:rgba(231,76,60,0.15);color:#e74c3c;border:1px solid rgba(231,76,60,0.4);border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;">
+            <i class="fa-solid fa-trash"></i> Delete Hospital Equipment
+          </button>
+        </div>
+        <div id="del-hosp-msg" style="display:none;margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;"></div>
+      </div>
+
+      <!-- Delete by Hospital + Department -->
+      <div class="dpanel" style="border-color:rgba(255,193,7,0.2);margin-bottom:16px;">
+        <div class="dpanel-head">
+          <h3><i class="fa-solid fa-building" style="color:#FFC107;margin-right:8px;"></i>Delete Equipment for a Specific Department</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <select id="del-dept-hosp" class="srch" style="width:220px;color:#fff;" onchange="loadDeptCounts()">
+            <option value="">-- Hospital --</option>
+            <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option>
+            <option>Kariba</option><option>Karoi</option><option>Norton Hospital</option>
+            <option>Sanyati Baptist Mission</option><option>Chegutu Hospital</option>
+            <option>Father Ohea</option><option>Siyakobvu</option><option>St Ruperts</option>
+            <option>St Michaels</option><option>Makonde Christian</option>
+            <option>Kadoma General</option><option>Banket</option>
+          </select>
+          <select id="del-dept-sel" class="srch" style="width:220px;color:#fff;" onchange="updateDeptCount()">
+            <option value="">-- Department --</option>
+            <option>Theatre</option><option>ICU</option><option>Casualty / Emergency</option>
+            <option>Maternity</option><option>Labour Ward</option><option>Paediatric</option>
+            <option>X-Ray</option><option>Laboratory</option><option>Renal Plant</option>
+            <option>Dental</option><option>OPD (Outpatients)</option><option>Private Ward</option>
+            <option>Male Medical</option><option>Female Medical</option>
+            <option>Male Surgical</option><option>Female Surgical</option>
+            <option>Gynaecology</option><option>C.S.S.D</option><option>Rehabilitation</option>
+          </select>
+          <div id="del-dept-count" style="font-size:13px;color:rgba(255,255,255,0.4);min-width:100px;"></div>
+          <button onclick="deleteByDept()" id="del-dept-btn"
+            style="padding:10px 20px;background:rgba(255,193,7,0.12);color:#FFC107;border:1px solid rgba(255,193,7,0.35);border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;">
+            <i class="fa-solid fa-trash"></i> Delete Department Equipment
+          </button>
+        </div>
+        <div id="del-dept-msg" style="display:none;margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;"></div>
+      </div>
+
+      <!-- Delete ALL equipment (nuclear option) -->
+      <div class="dpanel" style="border-color:rgba(231,76,60,0.5);">
+        <div class="dpanel-head">
+          <h3><i class="fa-solid fa-skull-crossbones" style="color:#e74c3c;margin-right:8px;"></i>Delete ALL Equipment (All Hospitals)</h3>
+        </div>
+        <div style="padding:14px;background:rgba(231,76,60,0.06);border-radius:8px;margin-bottom:14px;font-size:13px;color:rgba(231,76,60,0.8);">
+          This will delete <strong>every single equipment record</strong> from the database across all hospitals. Only do this to start fresh.
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <input type="text" id="del-all-confirm" placeholder='Type "DELETE ALL" to confirm'
+            style="background:#111;border:1px solid rgba(231,76,60,0.3);color:#e74c3c;padding:10px 14px;border-radius:8px;font-family:''Poppins'',sans-serif;font-size:13px;outline:none;width:280px;">
+          <button onclick="deleteAllEquipment()"
+            style="padding:10px 22px;background:#e74c3c;color:#fff;border:none;border-radius:8px;font-family:''Poppins'',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px;">
+            <i class="fa-solid fa-skull-crossbones"></i> DELETE EVERYTHING
+          </button>
+        </div>
+        <div id="del-all-msg" style="display:none;margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;"></div>
+      </div>
+    </div>
+
+    <!-- ALL EQUIPMENT -->
+    <div class="page" id="page-equipment">
+      <div class="pg-title"><i class="fa-solid fa-hospital-user"></i> All Equipment</div>
+      <div class="pg-sub">Read-only view of all equipment across all hospitals.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Equipment Registry</h3>
+          <input class="srch" id="eq-srch" placeholder="Search..." oninput="filterEquipTable(this.value)">
+        </div>
+        <table class="dtable">
+          <thead><tr><th>Equipment</th><th>Manufacturer</th><th>Model</th><th>Serial</th><th>Hospital</th><th>Department</th><th>Last Service</th><th>Next Service</th><th>Status</th></tr></thead>
+          <tbody id="eq-body"><tr><td colspan="9" style="text-align:center;padding:20px;color:rgba(255,255,255,0.3);"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HOSPITALS -->
+    <div class="page" id="page-hospitals">
+      <div class="pg-title"><i class="fa-solid fa-hospital"></i> Hospitals</div>
+      <div class="pg-sub">Equipment count and status per hospital.</div>
+      <div id="hosp-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="db.js"></script>
+<script>
+if (sessionStorage.getItem("role") !== "analyst") window.location.href = "index.html";
+
+// ── Supabase Auth session guard ──
+(async () => {
+  const _sc = supabase.createClient(
+    "https://eyglitqkxwdkutsteojh.supabase.co",
+    "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK",
+    { auth:{ persistSession:true, autoRefreshToken:true, storage:sessionStorage }}
+  );
+  const { data } = await _sc.auth.getSession();
+  if (!data.session) { sessionStorage.clear(); window.location.href = "index.html"; }
+  _sc.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") { sessionStorage.clear(); window.location.href = "index.html"; }
+  });
+})();
+
+/* ── Nav ── */
+function nav(el, id) {
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("page-" + id).classList.add("active");
+  if (id === "overview")  renderOverview();
+  if (id === "equipment") renderEquipment();
+  if (id === "hospitals") renderHospitals();
+  if (id === "manage")     renderManage();
+}
+
+/* ── Status pill ── */
+function pill(s) {
+  const m={Operational:"p-green","PM Due":"p-amber","Fault Reported":"p-red","Under Repair":"p-red",Pending:"p-amber",Completed:"p-green"};
+  return `<span class="pill ${m[s]||"p-gray"}">${s}</span>`;
+}
+
+/* ═══════ OVERVIEW ═══════ */
+async function renderOverview() {
+  try {
+    const [all, faults] = await Promise.all([DB.getEquipment(), DB.getFaults()]);
+    document.getElementById("ov-total").textContent   = all.length;
+    document.getElementById("ov-op").textContent      = all.filter(e=>e.status==="Operational").length;
+    document.getElementById("ov-pending").textContent = faults.filter(f=>f.status==="Pending").length;
+
+    const COLORS = {"Chinhoyi Hospital":"#4FC3F7","Kadoma General":"#FFC107","Norton Hospital":"#e74c3c","Chegutu Hospital":"#26C6DA","Karoi":"#FF9800","Father Ohea":"#EC407A","Siyakobvu":"#66BB6A","St Ruperts":"#EF5350","St Michaels":"#42A5F5","Makonde Christian":"#FFCA28","Banket":"#FF7043","Kariba":"#4CAF50","Chidamoyo Mission":"#AB47BC","Sanyati Baptist Mission":"#a78bfa"};
+    document.getElementById("ov-hosp-grid").innerHTML = DB.HOSPITALS.map(h => {
+      const he = all.filter(e=>e.hospital===h);
+      const c  = COLORS[h]||"#a78bfa";
+      return `<div style="background:rgba(0,0,0,0.3);border:1px solid ${c}44;border-top:3px solid ${c};border-radius:10px;padding:12px;">
+        <div style="font-size:12px;font-weight:600;color:${c};margin-bottom:6px;">${h}</div>
+        <div style="font-size:24px;font-weight:700;color:#fff;">${he.length}</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.35);">equipment</div>
+      </div>`;
+    }).join("");
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════ EQUIPMENT ═══════ */
+async function renderEquipment() {
+  try {
+    const all = await DB.getEquipment();
+    const COLORS = {"Chinhoyi Hospital":"#4FC3F7","Kadoma General":"#FFC107","Norton Hospital":"#e74c3c","Chegutu Hospital":"#26C6DA","Karoi":"#FF9800","Banket":"#FF7043","St Ruperts":"#EF5350","St Michaels":"#42A5F5"};
+    document.getElementById("eq-body").innerHTML = all.length
+      ? all.map(e => {
+          const c = COLORS[e.hospital] || "#a78bfa";
+          let mfr = "—";
+          if (e.notes) { const m = e.notes.match(/Manufacturer:\s*([^|]+)/i); if (m) mfr = m[1].trim(); }
+          const nextSvc = e.next_service || "";
+          let nextSvcHtml = nextSvc ? nextSvc : "<span style='color:rgba(255,255,255,0.2);'>—</span>";
+          if (nextSvc) {
+            const daysLeft = Math.ceil((new Date(nextSvc) - new Date()) / 86400000);
+            if (daysLeft < 0)        nextSvcHtml = "<span style='color:#f87171;font-weight:600;'>" + nextSvc + " ⚠</span>";
+            else if (daysLeft <= 30) nextSvcHtml = "<span style='color:#FFC107;font-weight:600;'>" + nextSvc + " (" + daysLeft + "d)</span>";
+            else                     nextSvcHtml = "<span style='color:#4ade80;'>" + nextSvc + "</span>";
+          }
+          return "<tr>" +
+            "<td style='font-weight:600;color:#fff;'>" + e.name + "</td>" +
+            "<td style='font-size:12px;color:#4FC3F7;'>" + mfr + "</td>" +
+            "<td style='font-size:12px;color:rgba(255,255,255,0.7);'>" + (e.model||"—") + "</td>" +
+            "<td style='font-size:11px;color:rgba(255,255,255,0.4);word-break:break-all;'>" + (e.serial||"—") + "</td>" +
+            "<td><span style='color:" + c + ";font-weight:600;'>" + e.hospital + "</span></td>" +
+            "<td>" + (e.dept||"—") + "</td>" +
+            "<td style='font-size:12px;color:rgba(255,255,255,0.5);'>" + (e.last_service||"<span style='color:rgba(255,255,255,0.2);'>—</span>") + "</td>" +
+            "<td style='font-size:12px;'>" + nextSvcHtml + "</td>" +
+            "<td>" + pill(e.status) + "</td>" +
+          "</tr>";
+        }).join("")
+      : "<tr><td colspan='9' style='text-align:center;padding:24px;color:rgba(255,255,255,0.3);'>No equipment yet. Use Import to add from Excel.</td></tr>";
+  } catch(e) { console.error(e); }
+}
+
+function filterEquipTable(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll("#eq-body tr").forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+/* ═══════ HOSPITALS ═══════ */
+async function renderHospitals() {
+  try {
+    const all = await DB.getEquipment();
+    const COLORS = {"Chinhoyi Hospital":"#4FC3F7","Kadoma General":"#FFC107","Norton Hospital":"#e74c3c","Chegutu Hospital":"#26C6DA","Karoi":"#FF9800","Father Ohea":"#EC407A","Siyakobvu":"#66BB6A","St Ruperts":"#EF5350","St Michaels":"#42A5F5","Makonde Christian":"#FFCA28","Banket":"#FF7043","Kariba":"#4CAF50","Chidamoyo Mission":"#AB47BC","Sanyati Baptist Mission":"#a78bfa"};
+    document.getElementById("hosp-cards-grid").innerHTML = DB.HOSPITALS.map(h => {
+      const he = all.filter(e=>e.hospital===h);
+      const c  = COLORS[h]||"#a78bfa";
+      const op = he.filter(e=>e.status==="Operational").length;
+      const pct= he.length>0?Math.round(op/he.length*100):0;
+      return `<div style="background:rgba(255,255,255,0.04);border:1px solid ${c}44;border-radius:12px;overflow:hidden;">
+        <div style="height:6px;background:${c};"></div>
+        <div style="padding:14px;">
+          <div style="font-size:13px;font-weight:600;color:${c};margin-bottom:8px;">${h}</div>
+          <div style="font-size:22px;font-weight:700;color:#fff;">${he.length}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:8px;">equipment</div>
+          <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${c};"></div>
+          </div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px;">${pct}% operational</div>
+        </div>
+      </div>`;
+    }).join("");
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════════════════════════════════
+   IMPORT TOOL
+═══════════════════════════════════ */
+const TECH_COLORS = {
+  "Lesley Green Thompson":"#FFC107","Tinashe Nyakurimwa":"#4FC3F7",
+  "Jonathan Mawadza":"#4CAF50","Nyaradzo Kamudende":"#FF9800",
+  "Adonia Chitevere":"#e74c3c","Sam Maremera":"#42A5F5",
+};
+
+const TECH_DEPTS = {
+  "Lesley Green Thompson":  ["CASUALTY","CASUALTY / EMERGENCY","THEATRE","MAIN THEATRE","DENTAL","OPD","OPD (OUTPATIENTS)","PRIVATE WARD"],
+  "Tinashe Nyakurimwa":     ["X-RAY","RADIOLOGY","MATERNITY","MOTHER & CHILD"],
+  "Jonathan Mawadza":       ["ICU","PAEDIATRIC","FEMALE MEDICAL","ISOLATION WARD","MEDICAL WARD"],
+  "Nyaradzo Kamudende":     ["GYNAECOLOGY","C.S.S.D","CSSD","FEMALE SURGICAL"],
+  "Adonia Chitevere":       ["REHABILITATION","LABOUR","LABOUR WARD"],
+  "Sam Maremera":           ["MALE MEDICAL","RENAL","RENAL PLANT","LABORATORY","MALE SURGICAL"],
+};
+
+function techForDept(dept) {
+  const d = dept.toUpperCase();
+  for (const [tech, depts] of Object.entries(TECH_DEPTS)) {
+    if (depts.some(x => d.includes(x) || x.includes(d))) return tech;
+  }
+  return "Lesley Green Thompson";
+}
+
+const HOSPITAL_EQUIPMENT = {
+  "Chinhoyi Hospital": [
+    {name:"ANAESTHETIC MACHINE",model:"WATO 35",mfr:"MINDRAY",serial:"EA41001296",dept:"",status:"Operational"},
+    {name:"AUTO HEMATOLOGY",model:"BC5800",mfr:"MINDRAY",serial:"RW-41002881",dept:"",status:"Fault Reported"},
+    {name:"CHEMISTRY ANALYSER",model:"BS400",mfr:"MINDRAY",serial:"WD-41001911",dept:"",status:"Fault Reported"},
+    {name:"CPAP MACHINE",model:"BMC H60,Y-30T",mfr:"",serial:"H2120516105,Y2020604271",dept:"",status:"Operational"},
+    {name:"CPAP MACHINE",model:"BMC H60,Y-30T",mfr:"",serial:"H2120616158,Y2020609011",dept:"",status:"Operational"},
+    {name:"CPAP MACHINE",model:"BMC H60,Y-30T",mfr:"",serial:"H2120616240,Y2020608245",dept:"",status:"Operational"},
+    {name:"CPAP MACHINE",model:"BMC H60,Y-30T",mfr:"",serial:"H2120516552,Y2020604540",dept:"",status:"Operational"},
+    {name:"CPAP MACHINE",model:"BMC H60,Y-30T",mfr:"",serial:"H2120514039,Y2C20609015",dept:"",status:"Operational"},
+    {name:"CPAP MACHINE",model:"BMC H60,Y-30T",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"DIGITAL PORTABLE EGG",model:"E30",mfr:"BIOLIGHT",serial:"E066E000930",dept:"",status:"Operational"},
+    {name:"DRY MEDICAL PRINTER",model:"",mfr:"",serial:"32690",dept:"",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"ELECTRONIC BED",model:"",mfr:"",serial:"A0709190072",dept:"",status:"Operational"},
+    {name:"EMERGENCY TROLLEY",model:"PK05.F-46",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"FETAL MONITOR",model:"ARTEMIS 4",mfr:"",serial:"CBNE420035",dept:"",status:"Operational"},
+    {name:"INCUBATOR",model:"REA",mfr:"surveillance",serial:"T10120",dept:"",status:"Fault Reported"},
+    {name:"INCUBATOR",model:"REA",mfr:"surveillance",serial:"T10118",dept:"",status:"Fault Reported"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302014",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302013",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302015",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302012",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302008",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302017",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302007",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302011",dept:"",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"HKN-93B",mfr:"NINGBO DAVID",serial:"24140301030",dept:"",status:"Fault Reported"},
+    {name:"INFANT RADIANT WARMER",model:"HKN-93B",mfr:"NINGBO DAVID",serial:"24140301033",dept:"",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"BN/100A",mfr:"DISON",serial:"1170602021",dept:"",status:"Fault Reported"},
+    {name:"MULTI-FUNCTION TROLLEY",model:"PK05.F-3B",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"MULTI-FUNCTION TROLLEY",model:"PK05.F-3B",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCETRATOR",model:"YUWELL 9F-SAW",mfr:"",serial:"200600002",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCETRATOR",model:"YUWELL 9F-SAW",mfr:"",serial:"200600186",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCETRATOR",model:"YUWELL 9F-SAW",mfr:"",serial:"200600655",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCETRATOR",model:"YUWELL 9F-SAW",mfr:"",serial:"200600714",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCETRATOR",model:"YUWELL 9F-SAW",mfr:"",serial:"200600241",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCETRATOR",model:"M76650991030",mfr:"",serial:"CBB0120160313",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"MEC-1000",mfr:"MINDRAY",serial:"AQ 41201117",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"YK-8000C",mfr:"",serial:"M200200507091100055",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"M005E011463",dept:"",status:"Fault Reported"},
+    {name:"RESCUSTAIRE",model:"",mfr:"Assistance",serial:"T10116",dept:"",status:"Fault Reported"},
+    {name:"RESCUSTAIRE",model:"",mfr:"Assistance",serial:"T10124",dept:"",status:"Fault Reported"},
+    {name:"RESCUSTAIRE",model:"",mfr:"Assistance",serial:"T10125",dept:"",status:"Fault Reported"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"SLIDING DOOR STEAM STERILIZER",model:"XG1 HWED-0.45B",mfr:"Shinva",serial:"20150229",dept:"",status:"Operational"},
+    {name:"SLIDING DOOR STEAM STERILIZER",model:"XG1 HWED-0.45B",mfr:"Shinva",serial:"20150225",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"Eurovac H-40",mfr:"",serial:"EN-18010079-1",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"",serial:"9364",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SURGICAL CEILING  LIGHT",model:"LED750/550",mfr:"",serial:"130077",dept:"",status:"Operational"},
+    {name:"THEATRE TABLE",model:"JT-2A",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"THEATRE TABLE",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"TRANSPORT INCUBATOR",model:"TI-2000",mfr:"NINGBO DAVID",serial:"36140301008",dept:"",status:"Operational"},
+    {name:"ULTRASOUND SCAN",model:"",mfr:"",serial:"1492315113",dept:"",status:"Operational"},
+    {name:"ULTRASOUND SCAN DC7",model:"DC7",mfr:"MINDRAY",serial:"41005668",dept:"",status:"Fault Reported"},
+    {name:"UNINTERUPTED POWER SUPPLY",model:"APC SMC 3001",mfr:"",serial:"A52041144308",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"6093",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"DIAMEDICA",mfr:"",serial:"318",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"VG70",mfr:"",serial:"VG70€XZZT1594",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"VG70",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"VG70",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"",mfr:"Huntleigh",serial:"",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"",mfr:"Huntleigh",serial:"",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002587",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002565",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002593",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002588",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002574",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002575",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002571",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002561",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002560",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002559",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002562",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002558",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002598",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002589",dept:"",status:"Fault Reported"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002582",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M21301700001",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M21208430010",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M21208430020",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M21308150003",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M21308150001",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M21308150002",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"M3",mfr:"EDAN",serial:"360124-M22108210004",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MOINITOR",model:"M3",mfr:"EDAN",serial:"360124-M22108210003",dept:"",status:"Operational"},
+    {name:"DISTILLER",model:"",mfr:"",serial:"HSZ11-10K",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"",serial:"20M2021",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"",serial:"12M2021",dept:"",status:"Operational"},
+    {name:"MULTIPARAMETER MONITOR",model:"",mfr:"",serial:"SN0112An0027",dept:"",status:"Operational"},
+    {name:"MULTIPARAMETER MONITOR",model:"",mfr:"",serial:"SN0112An0026",dept:"",status:"Operational"},
+    {name:"MULTIPARAMETER MONITOR",model:"",mfr:"",serial:"SN0112An0030",dept:"",status:"Operational"},
+    {name:"GLUCOMETER",model:"",mfr:"",serial:"M03TH01HAB2457",dept:"",status:"Operational"},
+    {name:"GLUCOMETER",model:"",mfr:"",serial:"M03TH01HAB2460",dept:"",status:"Operational"},
+    {name:"GLUCOMETER",model:"",mfr:"",serial:"M03TH01HAB2455",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"ASKIR C30BR",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP MACHINE",model:"MTTS",mfr:"MASIMO",serial:"D20180100",dept:"",status:"Operational"},
+    {name:"CARDIOTOGRAPH MACHINE",model:"AFM-800",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"ULTRASOUND SCANNER",model:"",mfr:"",serial:"F06V20EL27485",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104442",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101327",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101236",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101183",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101293",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S100572",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104358",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101228",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101369",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104443",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101235",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104414",dept:"",status:"Operational"},
+    {name:"OXYEGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S100602",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101329",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S100568",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104362",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S100565",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104361",dept:"",status:"Operational"},
+    {name:"OXYEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101381",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104378",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104503",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104415",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101233",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S104486",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"JAY-10",mfr:"MEG",serial:"MZJ10S101295",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"10L",mfr:"NEW LIFE",serial:"CBB0120160313",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"10L",mfr:"NEW LIFE",serial:"CBB0120240208",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"10L",mfr:"NEW LIFE",serial:"CBB0120240154",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"",mfr:"NEW LIFE",serial:"872436",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"V8-WN-NS",mfr:"",serial:"SN 2448859050420",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"V8-WN-NS",mfr:"",serial:"SN 2448631050320",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"SN 230020205241",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"SN 230020204630",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"SN 230020204890",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"SN 22100101025",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"SN 230020204944",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"SN 230020204777",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN CONCENTRATOR",model:"CONTEC21",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OXYGEN ANALYSER ULTRASONIC(H/H)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP STEM UCL VENTURA SET",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP STEM UCL VENTURA SET",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP STEM UCL VENTURA SET",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP STEM UCL VENTURA SET",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP STEM UCL VENTURA SET",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"CPAP STEM UCL VENTURA SET",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211027064",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211027035",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211027055",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211027162",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211026048",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MOINITOR",model:"NC3",mfr:"COMEN",serial:"N5211026095",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211027161",dept:"",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"NC3",mfr:"COMEN",serial:"N5211026023",dept:"",status:"Operational"},
+    {name:"ANASTHETIC MACHINE",model:"",mfr:"MINDRAY",serial:"FX6-41000153",dept:"",status:"Operational"},
+    {name:"HYDRAULIC OPERATING TABLE",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"OVERHEAD THEATRE LIGHT",model:"YSOT-LED5071",mfr:"",serial:"D20231128-45",dept:"",status:"Operational"},
+    {name:"DIGITAL PATIENT MONITOR",model:"OKM700",mfr:"",serial:"K7240110012",dept:"",status:"Operational"},
+    {name:"DIGITAL PATIENT MONITOR",model:"OKM700",mfr:"",serial:"K7240110013",dept:"",status:"Operational"},
+    {name:"DOUBLE BOTTLE SUCTION",model:"DFX-23C11",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"DOUBLE BOTTLE SUCTION",model:"DFX-23C11",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"DELIVERY BED",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"NEONATAL RADIANT WARMER",model:"RC-BRW4008",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"NEONATAL RADIANT WARMER",model:"RC-BRW4008",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"WHEEL CHAIR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"WHEEL CHAIR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"WHEEL CHAIR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"WHEEL CHAIR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SURGICAL SUCTION MACHINE",model:"ASKIR C30",mfr:"",serial:"11617",dept:"",status:"Operational"},
+    {name:"VACUUM EXTRACTOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"VACUUM EXTRACTOR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"TABLE GYNAECOLOGY",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"TABLE GYNAECOLOGY",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"TABLE GYNAECOLOGY",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"TABLE GYNAECOLOGY",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"DIGITAL PATIENT MONITOR",model:"Elite V6",mfr:"",serial:"2C0597-M2411460026",dept:"",status:"Operational"},
+    {name:"DIGITAL PATIENT MONITOR",model:"Elite V6",mfr:"",serial:"2C0597-M2411462007",dept:"",status:"Operational"},
+    {name:"NEBULISER",model:"HOSPNEB",mfr:"",serial:"162729/ASP",dept:"",status:"Operational"},
+    {name:"NEBULISER",model:"HOSPNEB",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"NEBULISER",model:"HOSPNEB",mfr:"",serial:"162767/ASP",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"GIMA IP21",mfr:"",serial:"6217",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"GIMA IP21",mfr:"",serial:"6242",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"CAT MODEL B",mfr:"",serial:"STMST20201010006",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"ATMOS C451",mfr:"",serial:"60000763",dept:"",status:"Fault Reported"},
+    {name:"SUCTION MACHINE",model:"Eurovac H-40",mfr:"",serial:"25320/27008",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"CAT MODEL B",mfr:"",serial:"STMST2020101005",dept:"",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"MEDIPREMA",mfr:"",serial:"TI0124",dept:"",status:"Fault Reported"},
+    {name:"INFANT RADIANT WARMER",model:"MEDIPREMA",mfr:"",serial:"TI0116",dept:"",status:"Fault Reported"},
+    {name:"INFANT RADIANT WARMER",model:"MEDIPREMA",mfr:"",serial:"TI0125",dept:"",status:"Fault Reported"},
+    {name:"INFANT RADIANT WARMER",model:"MEDIPREMA",mfr:"",serial:"TI0118",dept:"",status:"Fault Reported"},
+    {name:"INFUSION PUMP",model:"SK20706578",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706561",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706584",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706648",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20707014",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20707031",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706993",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20707005",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706833",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706836",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706830",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706824",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706827",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706688",mfr:"MNDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"SK20706755",mfr:"MINDRAY",serial:"BENEVISION VP3",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009391",mfr:"",serial:"",dept:"",status:"Fault Reported"},
+    {name:"SUCTION MACHINE",model:"223009234",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009239",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009357",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009392",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009237",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009240",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009395",mfr:"FAZZINI",serial:"",dept:"",status:"Fault Reported"},
+    {name:"SUCTION MACHINE",model:"223009231",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"223009358",mfr:"FAZZINI",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706353",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706352",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706337",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706355",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706381",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706372",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706371",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706369",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706072",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706074",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706105",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706125",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706138",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706139",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706155",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706144",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706147",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706142",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706154",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"SYRINGE PUMP",model:"SK20706156",mfr:"MINDRAY",serial:"",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721061174",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721040859",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721040897",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721040847",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721061424",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721040835",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721061426",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721061185",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721040898",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"C721040893",mfr:"BIOCARE",serial:"PM-900",dept:"",status:"Operational"},
+    {name:"DENTAL CHAIR",model:"",mfr:"T.MOTION",serial:"TA7-5C-M",dept:"",status:"Operational"},
+    {name:"DENTAL CHAIR",model:"",mfr:"T.MOTION",serial:"TA7-5C-M",dept:"",status:"Operational"},
+    {name:"DENTAL CHAIR",model:"181019002",mfr:"",serial:"CQ219",dept:"",status:"Operational"},
+    {name:"DENTAL X RAY",model:"2711VM1819",mfr:"SIRONA",serial:"6280262",dept:"",status:"Operational"},
+    {name:"DENTAL X RAY",model:"XD59997C",mfr:"TOSHIBA",serial:"DG-073B",dept:"",status:"Operational"},
+    {name:"DENTAL COMPRESSOR",model:"2023050224",mfr:"",serial:"KM 500-AL",dept:"",status:"Operational"},
+    {name:"DENTAL AIR DRYER",model:"N/A",mfr:"",serial:"DHF-10",dept:"",status:"Operational"},
+    {name:"DENTAL COMPRESSOR",model:"CG2017F0200",mfr:"",serial:"560A1-12",dept:"",status:"Operational"},
+    {name:"DENTAL COMPRESSOR",model:"162659",mfr:"KAESER",serial:"KCT300",dept:"",status:"Operational"},
+  ],
+  "Kadoma General": [
+    {name:"EMERGENCY TROLLEY",model:"PK05.F-46",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"DIGITAL  PORTABLE ECG",model:"E30",mfr:"BIOLIGHT",serial:"E066E000929",dept:"",status:"Operational"},
+    {name:"AUTO HEMATOLOGY",model:"BC3600",mfr:"MINDRY",serial:"SF41002004",dept:"Laboratory",status:"Operational"},
+    {name:"CHEMISTRY ANALYSER",model:"BS200",mfr:"MINDRY",serial:"XR41000995",dept:"Laboratory",status:"Operational"},
+    {name:"THEATRE TABLE",model:"JT-2A",mfr:"",serial:"",dept:"Theatre",status:"Operational"},
+    {name:"SURGICAL CEILING  LIGHT",model:"LED750/550",mfr:"",serial:"130055",dept:"Theatre",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"",mfr:"NINGBO DAVID",serial:"24140301032",dept:"Maternity",status:"Operational"},
+    {name:"FETAL MONITOR",model:"ARTEMIS 4",mfr:"",serial:"606E00929",dept:"Labour Ward",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002601",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002590",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002581",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002594",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002584",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002600",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002566",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002576",dept:"OPD (Outpatients)",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"MEC-1000",mfr:"MINDRY",serial:"AQ 41201117",dept:"MINDRY",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"M005E011458",dept:"Theatre",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302006",dept:"Maternity",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302019",dept:"Maternity",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302009",dept:"Maternity",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302020",dept:"",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"FETAL(DOPPLER)",model:"",mfr:"",serial:"14030080",dept:"",status:"Operational"},
+    {name:"FETAL(DOPPLER)",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SLIDING DOOR STEAM STERILIZER",model:"XG1 HWSD-0.25B",mfr:"Shinva",serial:"20150328",dept:"CSSD",status:"Operational"},
+    {name:"INFANT RESCUSTAIRE",model:"OKM730",mfr:"Okuman",serial:"73010233181",dept:"",status:"Operational"},
+    {name:"INFANT RESCUSTAIRE",model:"OKM730",mfr:"Okuman",serial:"73010233185",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"B3",mfr:"Comen",serial:"BJ033124001",dept:"",status:"Operational"},
+    {name:"SUCTION MACHINE",model:"",mfr:"askir c30",serial:"11613",dept:"",status:"Operational"},
+    {name:"ANASTHETIC MACHINE",model:"Wato ex35",mfr:"mindray",serial:"KG-3B014925",dept:"",status:"Operational"},
+    {name:"ANASTHETIC MACHINE",model:"PENLON PRIMA320",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"Contec",mfr:"",serial:"23030200015",dept:"",status:"Operational"},
+    {name:"THEATRE LIGHT",model:"",mfr:"",serial:"20210612001",dept:"",status:"Operational"},
+    {name:"STEAM STERILISER",model:"Sakura",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"PM900",mfr:"",serial:"C721040829",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"PM900",mfr:"",serial:"C721081606",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"PM900",mfr:"",serial:"C731081594",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"PM900",mfr:"",serial:"C721061422",dept:"",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"PM900",mfr:"",serial:"C72107154",dept:"",status:"Operational"},
+    {name:"DENTAL CHAIR",model:"",mfr:"",serial:"2112186DAMC01E0038",dept:"",status:"Operational"},
+    {name:"DENTAL X-RAY",model:"",mfr:"",serial:"XD59995C",dept:"",status:"Operational"},
+    {name:"VENTILATOR",model:"Prunus Boaray 300D",mfr:"",serial:"021121080055working",dept:"",status:"Operational"},
+  ],
+  "Chegutu Hospital": [
+    {name:"BED SIDE CABINET",model:"D-2ABS",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"EMERGENCY TROLLEY",model:"PK05.F-46",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"AUTO HEMATOLOGY",model:"BC3600",mfr:"MINDRY",serial:"",dept:"Laboratory",status:"Operational"},
+    {name:"THEATRE TABLE",model:"JT-2A",mfr:"",serial:"",dept:"Theatre",status:"Operational"},
+    {name:"ULTRASOUND SCAN",model:"CHISON 8300",mfr:"MINDRY",serial:"83-1309084",dept:"X-Ray",status:"Operational"},
+    {name:"SURGICAL CEILING  LIGHT",model:"LED750/550",mfr:"",serial:"130046",dept:"Theatre",status:"Operational"},
+    {name:"INFANT  RADIANT WARMER",model:"",mfr:"NINGBO DAVID",serial:"24140301031",dept:"",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002580",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002585",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002579",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002599",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E0025",dept:"OPD (Outpatients)",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"MEC-1000",mfr:"MINDRY",serial:"A41201126",dept:"MINDRY",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"",dept:"Theatre",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302020",dept:"Maternity",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302010",dept:"Maternity",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302018",dept:"Maternity",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFANT RADIANT WARMER",model:"",mfr:"NINGBO DAVID",serial:"24140301031",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY EQUIPMENT",model:"",mfr:"",serial:"42140304057",dept:"",status:"Operational"},
+    {name:"SLIDING DOOR STEAM STERILIZER",model:"XG1 HWED-0.25B",mfr:"Shinva",serial:"",dept:"CSSD",status:"Operational"},
+  ],
+  "Karoi": [
+    {name:"EMERGENCY TROLLEY",model:"PK05.F-46",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"MULTI-FUNCTION TROLLEY",model:"PK05.F-3B",mfr:"",serial:"",dept:"Maternity",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"CHEMISTRY ANALYSER",model:"BS3600",mfr:"MINDRAY",serial:"WD-41001911",dept:"Laboratory",status:"Operational"},
+    {name:"ULTRASOUND SCAN DC7",model:"",mfr:"MINDRAY",serial:"831309083",dept:"X-Ray",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Female Medical",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"MEC-1000",mfr:"MINDRAY",serial:"",dept:"MINDRAY",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"",dept:"Theatre",status:"Operational"},
+    {name:"DOPPLER",model:"",mfr:"",serial:"14030080",dept:"",status:"Operational"},
+    {name:"SCALE",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"BREATH BAG",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"PROBE",model:"",mfr:"",serial:"96-00168",dept:"",status:"Operational"},
+    {name:"PROBE 4",model:"",mfr:"",serial:"96-00166",dept:"",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"B3",mfr:"COMEN",serial:"BJ040224002",dept:"",status:"Operational"},
+    {name:"INFANT RESCUSTAIRE",model:"OKM730",mfr:"OKUMAN",serial:"73010233150",dept:"",status:"Operational"},
+    {name:"INFANT RESCUSTAIRE",model:"OKM730",mfr:"OKUMAN",serial:"73010233208",dept:"",status:"Operational"},
+  ],
+  "Norton Hospital": [
+    {name:"EMERGENCY TROLLEY",model:"PK05.F-46",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"AUTO HEMATOLOGY",model:"BC3600",mfr:"MINDRAY",serial:"41002001",dept:"Laboratory",status:"Operational"},
+    {name:"CHEMISTRY ANALYSER",model:"BS200",mfr:"MINDRY",serial:"4122100",dept:"LABORATORY            1",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002592",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002583",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002596",dept:"OPD (Outpatients)",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"MOO5E011456",dept:"Theatre",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFANT DOPPLER",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY",model:"",mfr:"",serial:"4214030405",dept:"",status:"Operational"},
+    {name:"BREATH RESCUSTATION BAG",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SLIDING DOOR STEAM STERILIZER",model:"XG1 HWED-0.25B",mfr:"Shinva",serial:"",dept:"CSSD",status:"Operational"},
+    {name:"ULTRASOUND SCAN",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"WHEEL CHAIR",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFUSION PUMP",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+  ],
+  "Sanyati Baptist Mission": [
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002602",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002563",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002672",dept:"OPD (Outpatients)",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"45",dept:"",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"",mfr:"",serial:"3",dept:"",status:"Operational"},
+    {name:"INFANT DOPPLER",model:"",mfr:"",serial:"14030071",dept:"",status:"Operational"},
+    {name:"INFANT DOPPLER",model:"",mfr:"",serial:"14030077",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY",model:"",mfr:"",serial:"42140304058",dept:"",status:"Operational"},
+    {name:"BREATH RESCUSTATION BAG",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"BREATH RESCUSTATION BAG",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"ANAESTHETIC MACHINE",model:"",mfr:"",serial:"1370860/BDRS00350",dept:"",status:"Operational"},
+    {name:"SHADOWLESS OPERATION LIGHT",model:"",mfr:"",serial:"20028",dept:"",status:"Operational"},
+  ],
+  "St Michaels": [
+    {name:"EMERGENCY TROLLEY",model:"PK05.F-46",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"AUTO HEMATOLOGY",model:"BC3600",mfr:"MINDRY",serial:"41002006",dept:"Laboratory",status:"Operational"},
+    {name:"THEATRE TABLE",model:"JT-2A",mfr:"",serial:"62009",dept:"Theatre",status:"Operational"},
+    {name:"SURGICAL CEILING  LIGHT",model:"LED750/550",mfr:"",serial:"",dept:"Theatre",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"Female Medical",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"",dept:"OPD (Outpatients)",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"M005E011459",dept:"Theatre",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"46",dept:"",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"47",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY",model:"",mfr:"",serial:"42140304955",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY",model:"",mfr:"",serial:"42140304053",dept:"",status:"Operational"},
+    {name:"DOPPLER",model:"",mfr:"",serial:"14030075",dept:"",status:"Operational"},
+    {name:"BREATH RESCUSTAIRE",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SHADOWLESS LAMP",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SLIDING DOOR STEAM STERILIZER",model:"XG1 HWED-0.25B",mfr:"Shinva",serial:"",dept:"CSSD",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"",mfr:"comen",serial:"BJ033124027",dept:"",status:"Operational"},
+    {name:"INFANT RESCUSTAIRE",model:"",mfr:"OKUMAN",serial:"73010233183",dept:"",status:"Operational"},
+  ],
+  "Father Ohea": [
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"S/S TREATMENT TROLLEY",model:"CN05.F-17",mfr:"HEBEI PUKANG INSTR",serial:"",dept:"Casualty / Emergency",status:"Operational"},
+    {name:"AUTO HEMATOLOGY",model:"BC3600",mfr:"MINDRAY",serial:"41001998",dept:"Laboratory",status:"Operational"},
+    {name:"CHEMISTRY ANALYSER",model:"",mfr:"BS200",serial:"",dept:"Laboratory",status:"Operational"},
+    {name:"THEATRE TABLE",model:"JT-2A",mfr:"",serial:"",dept:"Theatre",status:"Operational"},
+    {name:"ULTRASOUND SCAN",model:"CHISON 8300",mfr:"MINDRY",serial:"831309087",dept:"X-Ray",status:"Decommissioned"},
+    {name:"SURGICAL CEILING  LIGHT",model:"LED750/550",mfr:"",serial:"130047",dept:"Theatre",status:"Operational"},
+    {name:"ELECTRONIC BABY SCALE",model:"ACS-20-YE",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002567",dept:"MW",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002586",dept:"FW",status:"Operational"},
+    {name:"VITAL SIGNS MONITOR",model:"V6",mfr:"BIOLIGHT",serial:"V026E002591",dept:"OPD (Outpatients)",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"MEC-1000",mfr:"MINDRY",serial:"AQ41201091",dept:"MINDRY",status:"Operational"},
+    {name:"PATIENT MONITOR",model:"M8000",mfr:"",serial:"M005E011457",dept:"Theatre",status:"Operational"},
+    {name:"INFANT INCUBATOR",model:"YP-970",mfr:"NINGBO DAVID",serial:"12140302016",dept:"Maternity",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"EXAMINATION LAMP",model:"751",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"DOPPLER",model:"CTJ-10",mfr:"",serial:"14030076",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY",model:"",mfr:"",serial:"42140304051",dept:"",status:"Operational"},
+    {name:"MULTI-FUNCTION TROLLEY",model:"PK05.F-3B",mfr:"",serial:"",dept:"Labour Ward",status:"Operational"},
+    {name:"MOBILE LIGHT",model:"",mfr:"",serial:"35",dept:"",status:"Operational"},
+    {name:"DIGITAL X-RAY",model:"",mfr:"",serial:"",dept:"",status:"Decommissioned"},
+  ],
+  "Siyakobvu": [
+    {name:"S/S EMERGENCY STRETCHER",model:"E-5",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"S/S EMERGENCY STRETCHER",model:"E-5",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"S/S EMERGENCY STRETCHER",model:"E-5",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"PHOTOTHERAPY",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"SHADOWLESS LIGHT",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"MEDICINE TROLLEY",model:"F-45",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"MEDICINE TROLLEY",model:"F-45",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"MEDICINE TROLLEY",model:"F-45",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"HOSPITAL BEDS",model:"B-23ABS",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"HOSPITAL BEDS",model:"B-23ABS",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"HOSPITAL BEDS",model:"B-23ABS",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"HOSPITAL BEDS",model:"B-23ABS",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"HOSPITAL BEDS",model:"B-23ABS",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"BREATH RESCUSTAIRE",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFANT COAT BED",model:"B-38",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"INFANT COAT BED",model:"B-38",mfr:"",serial:"",dept:"",status:"Operational"},
+    {name:"ULTRASOUND SCAN",model:"",mfr:"",serial:"",dept:"",status:"Operational"},
+  ],
+};
+
+// For backward compat — returns equipment for selected hospital
+function getEquipmentForHospital(hosp) {
+  return HOSPITAL_EQUIPMENT[hosp] || [];
+}
+
+let selectedHospital = null;
+let tableRows = [];
+
+/* Step tabs */
+function showStep(n) {
+  [1,2,3].forEach(i => {
+    const tab = document.getElementById("stab"+i);
+    const active = i===n;
+    tab.style.background = active?"rgba(167,139,250,0.1)":"rgba(255,255,255,0.03)";
+    tab.style.border     = active?"1px solid rgba(167,139,250,0.3)":"1px solid rgba(255,255,255,0.06)";
+    tab.querySelector("div:first-child").style.color = active?"#a78bfa":"rgba(255,255,255,0.3)";
+    tab.querySelector("div:last-child").style.color  = active?"#fff":"rgba(255,255,255,0.4)";
+  });
+  document.getElementById("imp-step1").style.display = n===1?"":"none";
+  document.getElementById("imp-step2").style.display = n===2?"":"none";
+  document.getElementById("imp-step3").style.display = n===3?"":"none";
+}
+
+/* Init hospital buttons */
+function initHospBtns() {
+  document.getElementById("hosp-btns").innerHTML = DB.HOSPITALS.map(h =>
+    `<button class="hosp-btn" onclick="selectHosp('${h}')" id="hb-${h.replace(/\s+/g,'_')}">${h}</button>`
+  ).join("");
+}
+
+function selectHosp(h) {
+  selectedHospital = h;
+  document.querySelectorAll(".hosp-btn").forEach(b=>b.classList.remove("sel"));
+  document.getElementById("hb-"+h.replace(/\s+/g,'_')).classList.add("sel");
+  document.getElementById("step1-next").disabled = false;
+  setProgress(15,"Hospital selected — click Continue");
+}
+
+function goStep1() {
+  selectedHospital = null;
+  document.querySelectorAll(".hosp-btn").forEach(b=>b.classList.remove("sel"));
+  document.getElementById("step1-next").disabled=true;
+  showStep(1); setProgress(0,"Select a hospital to begin");
+}
+
+function resetImport() { goStep1(); }
+
+function goStep2() {
+  if (!selectedHospital) return;
+  showStep(2);
+  setProgress(40,"Review equipment list");
+  buildTable();
+}
+
+function buildTable() {
+  const srcData = getEquipmentForHospital(selectedHospital);
+  tableRows = srcData.map((e,i) => {
+    // Use real serial from Excel; only auto-generate if blank
+    const hospAbr = selectedHospital.replace(/[^A-Z]/gi,"").substring(0,3).toUpperCase();
+    const deptAbr = (e.dept||"GEN").replace(/[^A-Z]/gi,"").substring(0,3).toUpperCase() || "GEN";
+    const serial  = e.serial || `BME-${hospAbr}-${deptAbr}-${String(i+1).padStart(4,"0")}`;
+    return {
+      id:i, name:e.name, dept:e.dept||"", model:e.model||"", mfr:e.mfr||"",
+      serial, status:e.status||"Operational", tech:techForDept(e.dept),
+      hospital:selectedHospital, imgUrl:null, selected:true,
+    };
+  });
+
+  const depts = new Set(tableRows.map(r=>r.dept)).size;
+  document.getElementById("imp-stats").innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;font-weight:700;color:#fff;">${tableRows.length}</span><span style="font-size:12px;color:rgba(255,255,255,0.4);">Items</span></div>
+    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;font-weight:700;color:#fff;">${depts}</span><span style="font-size:12px;color:rgba(255,255,255,0.4);">Departments</span></div>
+    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;font-weight:700;color:#a78bfa;">${selectedHospital}</span></div>`;
+
+  renderTable();
+  updateSelCount();
+  loadImages();
+}
+
+function renderTable() {
+  document.getElementById("equip-tbody").innerHTML = tableRows.map(row => {
+    const col = TECH_COLORS[row.tech]||"#aaa";
+    const imgEl = row.imgUrl
+      ? `<img src="${row.imgUrl}" style="width:40px;height:40px;border-radius:5px;object-fit:cover;" onerror="this.outerHTML='<i class=\'fa-solid fa-image-slash\'></i>'">`
+      : `<i class="fa-solid fa-spinner fa-spin" style="color:#a78bfa;" id="img-${row.id}"></i>`;
+    return `<tr id="tr-${row.id}">
+      <td><input type="checkbox" class="row-check" ${row.selected?"checked":""} onchange="toggleRow(${row.id},this.checked)"></td>
+      <td><div class="img-cell" id="imgwrap-${row.id}">${imgEl}</div></td>
+      <td>
+        <div style="font-weight:600;color:#fff;font-size:13px;">${row.name}</div>
+        <div style="font-size:11px;margin-top:2px;"><span class="tech-dot" style="background:${col};"></span><span style="color:rgba(255,255,255,0.4);">${row.tech}</span></div>
+      </td>
+      <td><select class="mini-sel" onchange="updateRow(${row.id},'dept',this.value)">
+        ${["ICU","THEATRE","CASUALTY","MATERNITY","RADIOLOGY","LABORATORY","OPD","DENTAL","PAEDIATRIC",
+           "FEMALE MEDICAL","MALE MEDICAL","FEMALE SURGICAL","MALE SURGICAL","LABOUR WARD","GYNAECOLOGY",
+           "C.S.S.D","RENAL PLANT","REHABILITATION","PRIVATE WARD","X-RAY"].map(d=>
+          `<option ${row.dept===d?"selected":""}>${d}</option>`).join("")}
+      </select></td>
+      <td><select class="mini-sel" onchange="updateRow(${row.id},'tech',this.value)">
+        ${Object.keys(TECH_COLORS).map(t=>`<option ${row.tech===t?"selected":""}>${t}</option>`).join("")}
+      </select></td>
+      <td style="font-size:11px;color:rgba(255,255,255,0.4);">${row.model||"—"}</td>
+      <td style="font-family:monospace;font-size:11px;color:#a78bfa;">${row.serial}</td>
+      <td><select class="mini-sel" onchange="updateRow(${row.id},'status',this.value)">
+        <option>Operational</option><option>PM Due</option><option>Under Repair</option><option>Decommissioned</option>
+      </select></td>
+    </tr>`;
+  }).join("");
+}
+
+function toggleAll(v) { tableRows.forEach(r=>r.selected=v); renderTable(); updateSelCount(); }
+function toggleRow(id,v) { const r=tableRows.find(r=>r.id===id); if(r) r.selected=v; updateSelCount(); }
+function updateRow(id,f,v) { const r=tableRows.find(r=>r.id===id); if(r) r[f]=v; }
+function updateSelCount() {
+  const n=tableRows.filter(r=>r.selected).length;
+  document.getElementById("sel-count").textContent=`${n} of ${tableRows.length} selected`;
+}
+
+function loadImages() {
+  tableRows.forEach((row,idx) => {
+    setTimeout(() => {
+      const kw = (row.name+" medical equipment hospital").replace(/[^a-z0-9 ]/gi,'').trim().split(' ').slice(0,3).join(',');
+      const url = `https://source.unsplash.com/80x80/?${encodeURIComponent(kw)}`;
+      const img = new Image();
+      img.onload = () => {
+        row.imgUrl = url;
+        const wrap = document.getElementById("imgwrap-"+row.id);
+        if (wrap) wrap.innerHTML = `<img src="${url}" style="width:40px;height:40px;border-radius:5px;object-fit:cover;">`;
+      };
+      img.onerror = () => {
+        const wrap = document.getElementById("imgwrap-"+row.id);
+        if (wrap) wrap.innerHTML = `<i class="fa-solid fa-image-slash"></i>`;
+      };
+      img.src = url;
+    }, idx * 100);
+  });
+}
+
+async function startImport() {
+  const toImport = tableRows.filter(r=>r.selected);
+  if (!toImport.length) return alert("No rows selected");
+  const btn = document.getElementById("import-btn");
+  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Importing...';
+  let ok=0, fail=0;
+  const log=[];
+  setProgress(55,`Importing ${toImport.length} items...`);
+  for (let i=0;i<toImport.length;i++) {
+    const row=toImport[i];
+    setProgress(55+Math.round((i/toImport.length)*40),`Importing ${i+1}/${toImport.length}: ${row.name}`);
+    document.getElementById("import-status").textContent=`${i+1}/${toImport.length} — ${row.name}`;
+    try {
+      const newEquip = await DB.addEquipment({
+        name:row.name, serial:row.serial, model:row.model||null, barcode:null,
+        hospital:row.hospital, dept:row.dept, location:row.dept,
+        lastService:null, nextService:null, status:row.status,
+        assignedTo:row.tech, notes:row.mfr?`Manufacturer: ${row.mfr}`:null, addedBy:row.tech,
+      });
+      if (row.imgUrl && newEquip && newEquip.id) {
+        try {
+          const resp = await fetch(row.imgUrl);
+          const blob = await resp.blob();
+          const reader = new FileReader();
+          reader.readAsDataURL(blob);
+          await new Promise(res=>{reader.onloadend=()=>{row.imgData=reader.result;res();}});
+          await DB.saveEquipImage(newEquip.id, row.imgData);
+        } catch(_){}
+      }
+      ok++; log.push({ok:true,name:row.name,serial:row.serial,dept:row.dept,tech:row.tech});
+    } catch(err) { fail++; log.push({ok:false,name:row.name,err:err.message}); }
+    await new Promise(r=>setTimeout(r,80));
+  }
+  setProgress(100,"Import complete!");
+  showResults(ok,fail,log);
+}
+
+function showResults(ok,fail,log) {
+  showStep(3);
+  document.getElementById("result-stats").innerHTML=`
+    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:24px;font-weight:700;color:#4FC3F7;">${ok}</span><span style="font-size:12px;color:rgba(255,255,255,0.4);">Imported OK</span></div>
+    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:24px;font-weight:700;color:${fail>0?"#e74c3c":"rgba(255,255,255,0.2)"};">${fail}</span><span style="font-size:12px;color:rgba(255,255,255,0.4);">Failed</span></div>
+    <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:16px;font-weight:700;color:#a78bfa;">${selectedHospital}</span></div>`;
+  document.getElementById("result-log").innerHTML=log.map(l=>
+    l.ok
+      ? `<div class="result-item"><i class="fa-solid fa-circle-check ri-ok"></i><strong style="color:#fff;">${l.name}</strong><span class="dept-tag">${l.dept}</span><span style="font-size:11px;font-family:monospace;color:#a78bfa;margin-left:6px;">${l.serial||""}</span><span style="font-size:11px;color:rgba(255,255,255,0.3);margin-left:auto;">${l.tech}</span></div>`
+      : `<div class="result-item"><i class="fa-solid fa-circle-xmark ri-err"></i><strong style="color:#e74c3c;">${l.name}</strong><span style="font-size:11px;color:#e74c3c;margin-left:8px;">${l.err}</span></div>`
+  ).join("");
+}
+
+function setProgress(pct, label) {
+  document.getElementById("prog-fill").style.width=pct+"%";
+  document.getElementById("prog-pct").textContent=pct+"%";
+  document.getElementById("prog-label").textContent=label;
+}
+
+/* ── Init ── */
+initHospBtns();
+renderOverview();
+
+/* ═══════════════════════════════════════════
+   MANAGE / DELETE DATA
+═══════════════════════════════════════════ */
+async function renderManage() {
+  try {
+    const all = await DB.getEquipment();
+    const counts = {};
+    DB.HOSPITALS.forEach(h => counts[h] = 0);
+    all.forEach(e => { if (counts[e.hospital] !== undefined) counts[e.hospital]++; });
+    document.getElementById("manage-stats").innerHTML = DB.HOSPITALS.map(h => {
+      const n = counts[h] || 0;
+      return `<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:${n>0?"#fff":"rgba(255,255,255,0.2)"};">${n}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;">${h}</div>
+      </div>`;
+    }).join("");
+    // Update hospital count on select change
+    document.getElementById("del-hosp-sel").onchange = updateHospCount;
+  } catch(e) { console.error(e); }
+}
+
+async function updateHospCount() {
+  const h = document.getElementById("del-hosp-sel").value;
+  const el = document.getElementById("del-hosp-count");
+  if (!h) { el.textContent = ""; return; }
+  const all = await DB.getEquipment(h);
+  el.innerHTML = `<span style="color:#e74c3c;font-weight:600;">${all.length} records</span> will be deleted`;
+}
+
+async function loadDeptCounts() { updateDeptCount(); }
+
+async function updateDeptCount() {
+  const h = document.getElementById("del-dept-hosp").value;
+  const d = document.getElementById("del-dept-sel").value;
+  const el = document.getElementById("del-dept-count");
+  if (!h || !d) { el.textContent = ""; return; }
+  const all = await DB.getEquipment(h);
+  const n = all.filter(e => e.dept === d).length;
+  el.innerHTML = `<span style="color:#FFC107;font-weight:600;">${n} records</span>`;
+}
+
+async function deleteByHospital() {
+  const h = document.getElementById("del-hosp-sel").value;
+  if (!h) return alert("Please select a hospital first.");
+  const all = await DB.getEquipment(h);
+  if (!all.length) return alert(`No equipment found for ${h}.`);
+  if (!confirm(`⚠️ Delete ALL ${all.length} equipment records for ${h}?\n\nThis is PERMANENT and cannot be undone.`)) return;
+
+  const btn = document.getElementById("del-hosp-btn");
+  const msg = document.getElementById("del-hosp-msg");
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+  try {
+    // Delete one by one (or batch via direct API)
+    let deleted = 0;
+    for (const e of all) {
+      await DB.deleteEquipment(e.id);
+      deleted++;
+    }
+    msg.style.display = "block";
+    msg.style.background = "rgba(79,195,247,0.1)";
+    msg.style.color = "#4FC3F7";
+    msg.style.border = "1px solid rgba(79,195,247,0.3)";
+    msg.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Deleted <strong>${deleted}</strong> equipment records for <strong>${h}</strong>.`;
+    document.getElementById("del-hosp-count").textContent = "";
+    document.getElementById("del-hosp-sel").value = "";
+    renderManage();
+  } catch(e) {
+    msg.style.display = "block";
+    msg.style.background = "rgba(231,76,60,0.1)";
+    msg.style.color = "#e74c3c";
+    msg.style.border = "1px solid rgba(231,76,60,0.3)";
+    msg.innerHTML = `<i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>Error: ${e.message}`;
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete Hospital Equipment';
+    setTimeout(() => msg.style.display = "none", 6000);
+  }
+}
+
+async function deleteByDept() {
+  const h = document.getElementById("del-dept-hosp").value;
+  const d = document.getElementById("del-dept-sel").value;
+  if (!h || !d) return alert("Please select both a hospital and a department.");
+  const all = await DB.getEquipment(h);
+  const rows = all.filter(e => e.dept === d);
+  if (!rows.length) return alert(`No equipment found for ${d} at ${h}.`);
+  if (!confirm(`⚠️ Delete ${rows.length} equipment records for ${d} at ${h}?\n\nThis is PERMANENT.`)) return;
+
+  const btn = document.getElementById("del-dept-btn");
+  const msg = document.getElementById("del-dept-msg");
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...';
+  try {
+    for (const e of rows) await DB.deleteEquipment(e.id);
+    msg.style.display = "block";
+    msg.style.background = "rgba(255,193,7,0.08)";
+    msg.style.color = "#FFC107";
+    msg.style.border = "1px solid rgba(255,193,7,0.3)";
+    msg.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Deleted <strong>${rows.length}</strong> records from <strong>${d}</strong> at <strong>${h}</strong>.`;
+    document.getElementById("del-dept-count").textContent = "";
+    renderManage();
+  } catch(e) {
+    msg.style.display = "block";
+    msg.style.background = "rgba(231,76,60,0.1)";
+    msg.style.color = "#e74c3c";
+    msg.style.border = "1px solid rgba(231,76,60,0.3)";
+    msg.innerHTML = `<i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>Error: ${e.message}`;
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-trash"></i> Delete Department Equipment';
+    setTimeout(() => msg.style.display = "none", 6000);
+  }
+}
+
+async function deleteAllEquipment() {
+  const confirm1 = document.getElementById("del-all-confirm").value.trim();
+  if (confirm1 !== "DELETE ALL") return alert('You must type exactly "DELETE ALL" in the confirmation box.');
+  if (!confirm("🚨 FINAL WARNING 🚨\n\nThis will permanently delete EVERY equipment record across ALL hospitals.\n\nAre you absolutely sure?")) return;
+
+  const msg = document.getElementById("del-all-msg");
+  const btn = document.querySelector("#page-manage .fa-skull-crossbones").parentElement;
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting everything...';
+  try {
+    // Fetch all and delete in batches
+    const all = await DB.getEquipment();
+    let deleted = 0;
+    for (const e of all) { await DB.deleteEquipment(e.id); deleted++; }
+    msg.style.display = "block";
+    msg.style.background = "rgba(231,76,60,0.1)";
+    msg.style.color = "#e74c3c";
+    msg.style.border = "1px solid rgba(231,76,60,0.3)";
+    msg.innerHTML = `<i class="fa-solid fa-skull-crossbones" style="margin-right:8px;"></i>Deleted <strong>${deleted}</strong> equipment records from the database.`;
+    document.getElementById("del-all-confirm").value = "";
+    renderManage();
+  } catch(e) {
+    msg.style.display = "block";
+    msg.style.color = "#e74c3c";
+    msg.innerHTML = `Error: ${e.message}`;
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-skull-crossbones"></i> DELETE EVERYTHING';
+  }
+}
+
+function logout() {
+  const _lc = supabase.createClient(
+    "https://eyglitqkxwdkutsteojh.supabase.co",
+    "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK",
+    { auth:{ storage:sessionStorage }}
+  );
+  _lc.auth.signOut().finally(() => { sessionStorage.clear(); window.location.href = "index.html"; });
+}
+</script>
+</body>
+</html>

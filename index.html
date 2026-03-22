@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Biomedical Equipment Maintenance - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  .pw-box{position:relative;width:100%;}
+  .pw-box input{width:100%;padding-right:44px !important;}
+  .pw-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;color:rgba(255,255,255,0.45);font-size:15px;line-height:1;background:none;border:none;padding:0;}
+  .pw-eye:hover{color:var(--accent);}
+  .locked{opacity:0.35 !important;pointer-events:none !important;cursor:not-allowed !important;}
+  .analyst-badge{display:none;align-items:center;gap:12px;padding:12px 16px;background:rgba(167,139,250,0.08);border:1px solid rgba(167,139,250,0.25);border-radius:10px;color:#a78bfa;font-size:13px;margin-top:16px;}
+  .analyst-badge.show{display:flex;}
+  .secure-badge{display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(79,195,247,0.06);border:1px solid rgba(79,195,247,0.15);border-radius:8px;font-size:11px;color:rgba(79,195,247,0.7);margin-bottom:18px;}
+  .err-banner{display:none;padding:12px 16px;background:rgba(231,76,60,0.12);border:1px solid rgba(231,76,60,0.3);border-radius:8px;color:#e74c3c;font-size:13px;margin-top:14px;}
+
+  /* ═══════════════════════════════════
+     LOADING OVERLAY — Huawei style
+  ═══════════════════════════════════ */
+  #loadingOverlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+  }
+  #loadingOverlay.show{ display:flex; }
+
+  #lo-bg{
+    position:absolute;inset:0;
+    background:url('images/ct.jpg') center center / cover no-repeat;
+  }
+  #lo-tint{
+    position:absolute;inset:0;
+    background:rgba(0,0,0,0.68);
+  }
+
+  #lo-content{
+    position:relative;z-index:2;
+    display:flex;flex-direction:column;
+    align-items:center;gap:0;
+  }
+
+  #lo-welcome{
+    font-family:'Poppins',sans-serif;font-size:13px;font-weight:300;
+    letter-spacing:5px;color:rgba(255,255,255,0.45);
+    text-transform:uppercase;margin-bottom:8px;
+  }
+  #lo-name{
+    font-family:'Poppins',sans-serif;font-size:30px;font-weight:600;
+    color:#fff;letter-spacing:1px;margin-bottom:2px;text-align:center;
+  }
+  #lo-role{
+    font-family:'Poppins',sans-serif;font-size:12px;font-weight:300;
+    color:rgba(255,255,255,0.35);letter-spacing:4px;
+    text-transform:uppercase;margin-bottom:40px;
+  }
+
+  /* ── HUAWEI RING WRAPPER ── */
+  #hw-ring-wrap{
+    position:relative;
+    width:220px;height:260px;
+    margin-bottom:24px;
+    display:flex;flex-direction:column;
+    align-items:center;
+  }
+
+  /* Canvas for deformed ring */
+  #hw-canvas{
+    display:block;
+  }
+
+  /* Pct text absolutely centred in ring */
+  #hw-inner{
+    position:absolute;
+    top:0;left:0;right:0;
+    height:220px;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    pointer-events:none;
+  }
+  #lo-pct{
+    font-family:'Poppins',sans-serif;font-size:44px;font-weight:700;
+    color:#fff;line-height:1;
+  }
+  #lo-pct-unit{
+    font-family:'Poppins',sans-serif;font-size:13px;font-weight:300;
+    color:rgba(255,255,255,0.5);margin-top:2px;
+  }
+
+  /* Bubbles container — sits below ring inside wrapper */
+  #hw-bubbles{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    height:40px;
+    overflow:hidden;
+  }
+
+  #lo-status{
+    font-family:'Poppins',sans-serif;font-size:11px;font-weight:300;
+    color:rgba(255,255,255,0.4);letter-spacing:3px;
+    text-transform:uppercase;text-align:center;min-height:18px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand"><i class="fa-solid fa-stethoscope"></i> Biomedical Equipment Maintenance</div>
+  <div class="nav"><small class="note"><i class="fa-solid fa-shield-halved"></i> Secure Biomedical Portal</small></div>
+</header>
+
+<div class="container">
+<div class="panel" style="max-width:720px;margin:30px auto;">
+  <h2 style="margin-bottom:10px;color:var(--accent)"><i class="fa-solid fa-right-to-bracket"></i> Login</h2>
+  <p class="note" style="margin-bottom:16px;">Sign in with your BME account credentials.</p>
+  <div class="secure-badge">
+    <i class="fa-solid fa-lock"></i>
+    <span>Protected by Supabase Auth — JWT sessions · Encrypted passwords · Rate-limited API · RLS enforced</span>
+  </div>
+  <form id="loginForm">
+    <div class="row">
+      <div style="flex:1">
+        <label><i class="fa-solid fa-user"></i> Login Type</label>
+        <select id="userType" class="input">
+          <option value="user">User</option>
+          <option value="admin">Biomedical Engineer</option>
+          <option value="chief">Chief Engineer</option>
+          <option value="analyst">Data Analyst</option>
+        </select>
+      </div>
+      <div style="flex:1">
+        <label><i class="fa-solid fa-hospital"></i> Hospital</label>
+        <select id="hospitalSelect" class="input">
+          <option value="">-- Select Hospital --</option>
+          <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option>
+          <option>Kariba</option><option>Karoi</option><option>Norton Hospital</option>
+          <option>Sanyati Baptist Mission</option><option>Chegutu Hospital</option>
+          <option>Father Ohea</option><option>Siyakobvu</option><option>St Ruperts</option>
+          <option>St Michaels</option><option>Makonde Christian</option>
+          <option>Kadoma General</option><option>Banket</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:15px;">
+      <div style="flex:1">
+        <label><i class="fa-solid fa-user-gear"></i> Engineer / Technician</label>
+        <select id="technician" class="input" disabled>
+          <option value="">-- Select Technician --</option>
+          <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+          <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+          <option>Adonia Chitevere</option><option>Sam Maremera</option>
+        </select>
+      </div>
+      <div style="flex:1;position:relative;">
+        <label><i class="fa-solid fa-lock"></i> Password</label>
+        <div class="pw-box">
+          <input type="password" id="password" class="input" placeholder="Enter your password">
+          <button type="button" class="pw-eye" id="togglePassword"><i class="fa-solid fa-eye"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:15px;">
+      <div style="flex:1">
+        <label><i class="fa-solid fa-building"></i> Department</label>
+        <select id="departmentSelect" class="input" disabled>
+          <option value="">-- Select Department --</option>
+          <option>Casualty / Emergency</option><option>Private Ward</option>
+          <option>OPD (Outpatients)</option><option>ICU</option>
+          <option>Mother &amp; Child</option><option>Labour Ward</option>
+          <option>Maternity</option><option>Theatre</option><option>Rehabilitation</option>
+          <option>Paediatric</option><option>C.S.S.D</option><option>Gynaecology</option>
+          <option>Male Medical</option><option>Female Medical</option><option>Female Surgical</option>
+          <option>Male Surgical</option><option>X-Ray</option><option>Laboratory</option>
+          <option>Renal Plant</option><option>Dental</option>
+        </select>
+      </div>
+      <div style="flex:1"></div>
+    </div>
+    <div class="analyst-badge" id="analystBadge">
+      <i class="fa-solid fa-chart-column" style="font-size:22px;flex-shrink:0;"></i>
+      <div>
+        <div style="font-weight:600;margin-bottom:2px;">Data Analyst Access</div>
+        <div style="font-size:12px;opacity:0.75;">Full read access across all hospitals. Import equipment from Excel inventory.</div>
+      </div>
+    </div>
+    <div class="err-banner" id="err-banner">
+      <i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>
+      <span id="err-text">Invalid credentials.</span>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:12px;">
+      <button class="btn" type="submit" id="login-btn">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+      </button>
+    </div>
+    <p style="margin-top:16px;font-size:11px;color:rgba(255,255,255,0.2);">
+      <i class="fa-solid fa-info-circle" style="margin-right:4px;"></i>
+      Contact your system administrator to create or reset your account.
+    </p>
+  </form>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════
+     LOADING OVERLAY — shows after auth
+═══════════════════════════════════ -->
+<div id="loadingOverlay">
+  <div id="lo-bg"></div>
+  <div id="lo-tint"></div>
+
+  <div id="lo-content">
+    <div id="lo-welcome">Welcome back</div>
+    <div id="lo-name">Loading...</div>
+    <div id="lo-role">Please wait</div>
+
+    <div id="hw-ring-wrap">
+      <canvas id="hw-canvas" width="220" height="220"></canvas>
+      <div id="hw-inner">
+        <span id="lo-pct">0</span>
+        <span id="lo-pct-unit">%</span>
+      </div>
+      <div id="hw-bubbles"></div>
+    </div>
+
+    <div id="lo-status">Authenticating...</div>
+  </div>
+</div>
+
+<script>
+const SUPA_URL = "https://eyglitqkxwdkutsteojh.supabase.co";
+const SUPA_KEY = "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK";
+const _supa = supabase.createClient(SUPA_URL, SUPA_KEY, {
+  auth:{ persistSession:true, autoRefreshToken:true, storage:sessionStorage }
+});
+
+(async()=>{
+  const {data} = await _supa.auth.getSession();
+  if(data.session){
+    const r = sessionStorage.getItem("role");
+    const d = {chief:"chief-dashboard.html",admin:"engineer-dashboard.html",analyst:"analyst-dashboard.html",user:"user-dashboard.html"}[r];
+    if(d) window.location.href=d;
+  }
+})();
+
+const userType  = document.getElementById("userType");
+const hospSel   = document.getElementById("hospitalSelect");
+const techSel   = document.getElementById("technician");
+const deptSel   = document.getElementById("departmentSelect");
+const pwInput   = document.getElementById("password");
+const errBanner = document.getElementById("err-banner");
+const errText   = document.getElementById("err-text");
+
+function lock(el)  { el.disabled=true;  el.classList.add("locked"); }
+function unlock(el){ el.disabled=false; el.classList.remove("locked"); }
+function showErr(m){ errText.textContent=m; errBanner.style.display="block"; }
+function hideErr() { errBanner.style.display="none"; }
+
+userType.addEventListener("change",function(){
+  const v=this.value; hideErr();
+  document.getElementById("analystBadge").classList.remove("show");
+  if(v==="user")   { unlock(hospSel);unlock(deptSel);lock(techSel);techSel.value=""; }
+  else if(v==="admin")  { unlock(hospSel);unlock(techSel);lock(deptSel);deptSel.value=""; }
+  else if(v==="chief")  { lock(hospSel);hospSel.value="";lock(techSel);techSel.value="";lock(deptSel);deptSel.value=""; }
+  else if(v==="analyst"){ lock(hospSel);hospSel.value="";lock(techSel);techSel.value="";lock(deptSel);deptSel.value="";document.getElementById("analystBadge").classList.add("show"); }
+});
+
+/* ── Huawei-style circular loader ── */
+const STATUSES = [
+  [0,  "Authenticating..."],
+  [20, "Loading your profile..."],
+  [35, "Connecting to database..."],
+  [50, "Fetching hospital data..."],
+  [65, "Loading equipment records..."],
+  [80, "Syncing fault requests..."],
+  [90, "Preparing your dashboard..."],
+  [98, "Almost ready..."],
+];
+function getStatus(p){
+  let s=STATUSES[0][1];
+  for(const [t,m] of STATUSES){ if(p>=t) s=m; }
+  return s;
+}
+
+/* Bubble pool */
+const bubbles = [];
+function spawnBubble(color, canvasW){
+  const b = document.createElement("div");
+  const size = 5 + Math.random()*9;
+  const x = 20 + Math.random()*(canvasW - 40);
+  b.style.cssText = `
+    position:absolute;
+    bottom:0;
+    left:${x}px;
+    width:${size}px;height:${size}px;
+    border-radius:50%;
+    background:${color};
+    opacity:${0.5 + Math.random()*0.5};
+    transform:translateY(0);
+    transition:transform ${1.2+Math.random()*1.4}s ease-in, opacity ${0.6+Math.random()}s ease-in;
+  `;
+  document.getElementById("hw-bubbles").appendChild(b);
+  bubbles.push(b);
+  requestAnimationFrame(()=>{
+    b.style.transform = `translateY(-${35+Math.random()*30}px)`;
+    b.style.opacity = "0";
+  });
+  setTimeout(()=>{ b.remove(); bubbles.splice(bubbles.indexOf(b),1); }, 2600);
+}
+
+function startLoading(dest, displayName, role){
+  const overlay  = document.getElementById("loadingOverlay");
+  const canvas   = document.getElementById("hw-canvas");
+  const ctx      = canvas.getContext("2d");
+  const pctEl    = document.getElementById("lo-pct");
+  const statusEl = document.getElementById("lo-status");
+  const nameEl   = document.getElementById("lo-name");
+  const roleEl   = document.getElementById("lo-role");
+
+  const roleLabels = {chief:"Chief Engineer",admin:"Biomedical Engineer",analyst:"Data Analyst",user:"Hospital User"};
+  const roleColors = {chief:"#FFD700",admin:"#4FC3F7",analyst:"#a78bfa",user:"#4ade80"};
+
+  const ringColor = roleColors[role] || "#4FC3F7";
+  nameEl.textContent = displayName || roleLabels[role] || "Welcome";
+  roleEl.textContent = roleLabels[role] || "";
+  overlay.classList.add("show");
+
+  const CX = 110, CY = 110, R = 85;
+  let pct = 0;
+  let rafId;
+  let bubbleTimer;
+
+  /* ── Draw Huawei-style deformed ring ── */
+  function drawRing(p){
+    ctx.clearRect(0,0,220,220);
+
+    const progress = p / 100;
+    const startAngle = -Math.PI / 2; // top
+    const endAngle   = startAngle + (2 * Math.PI * progress);
+
+    /* Track ring */
+    ctx.beginPath();
+    ctx.arc(CX, CY, R, 0, Math.PI*2);
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.lineWidth   = 8;
+    ctx.lineCap     = "round";
+    ctx.stroke();
+
+    if(p <= 0) return;
+
+    /* Deformation — squish sides like Huawei */
+    /* We draw the arc using bezierCurveTo to create the blob/squish effect */
+    const pts = 120;
+    ctx.beginPath();
+    for(let i=0;i<=pts;i++){
+      const angle = startAngle + (endAngle - startAngle) * (i/pts);
+
+      /* Squish factor — sides of circle are pulled inward */
+      const squishX = 1 - 0.13 * Math.abs(Math.sin(angle)); // narrower at left/right
+      const squishY = 1 + 0.08 * Math.abs(Math.cos(angle)); // taller at top/bottom
+
+      const x = CX + R * squishX * Math.cos(angle);
+      const y = CY + R * squishY * Math.sin(angle);
+
+      if(i===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+
+    /* Glow shadow */
+    ctx.shadowColor   = ringColor;
+    ctx.shadowBlur    = 18;
+    ctx.strokeStyle   = ringColor;
+    ctx.lineWidth     = 7;
+    ctx.lineCap       = "round";
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    /* Bright tip dot at end of arc */
+    const tipAngle = endAngle;
+    const squishX  = 1 - 0.13 * Math.abs(Math.sin(tipAngle));
+    const squishY  = 1 + 0.08 * Math.abs(Math.cos(tipAngle));
+    const tx = CX + R * squishX * Math.cos(tipAngle);
+    const ty = CY + R * squishY * Math.sin(tipAngle);
+
+    ctx.beginPath();
+    ctx.arc(tx, ty, 5, 0, Math.PI*2);
+    ctx.fillStyle   = "#fff";
+    ctx.shadowColor = ringColor;
+    ctx.shadowBlur  = 20;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  /* ── Animate ── */
+  const iv = setInterval(()=>{
+    pct++;
+    drawRing(pct);
+    pctEl.textContent   = pct;
+    statusEl.textContent = getStatus(pct);
+
+    if(pct>=100){
+      clearInterval(iv);
+      clearInterval(bubbleTimer);
+      statusEl.textContent = "Done!";
+      setTimeout(()=>{ window.location.href = dest; }, 400);
+    }
+  }, 900);
+
+  /* ── Spawn bubbles on interval ── */
+  bubbleTimer = setInterval(()=>{
+    const count = 1 + Math.floor(Math.random()*3);
+    for(let i=0;i<count;i++){
+      setTimeout(()=>{ spawnBubble(ringColor, 220); }, i*180);
+    }
+  }, 600);
+
+  /* Initial draw */
+  drawRing(0);
+}
+
+/* ── Login ── */
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault(); hideErr();
+  const type=userType.value, pass=pwInput.value.trim();
+  const hosp=hospSel.value, tech=techSel.value, dept=deptSel.value;
+
+  if(!pass){ showErr("Please enter your password."); return; }
+
+  const btn=document.getElementById("login-btn");
+  btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
+
+  try{
+    let email="";
+    if(type==="chief") email="chief@bme.local";
+    else if(type==="analyst") email="analyst@bme.local";
+    else if(type==="admin"){
+      if(!tech){ showErr("Please select a technician."); btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-arrow-right-to-bracket"></i> Login'; return; }
+      email=`admin.${tech.split(" ")[0].toLowerCase()}@bme.local`;
+    } else {
+      if(!hosp){ showErr("Please select a hospital."); btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-arrow-right-to-bracket"></i> Login'; return; }
+      const hospEmailMap={
+        "Chinhoyi Hospital":"user.chinhoyihospit","Chidamoyo Mission":"user.chidamoymissi",
+        "Kariba":"user.kariba","Karoi":"user.karoi","Norton Hospital":"user.nortonhospital",
+        "Sanyati Baptist Mission":"user.sanyatibaptist","Chegutu Hospital":"user.chegutudistrict",
+        "Father Ohea":"user.fatherohea","Siyakobvu":"user.siyakobvu","St Ruperts":"user.struperts",
+        "St Michaels":"user.stmichaels","Makonde Christian":"user.makondechrist",
+        "Kadoma General":"user.kadomageneral","Banket":"user.banket",
+      };
+      const pfx=hospEmailMap[hosp];
+      if(!pfx){ showErr("Hospital not recognised. Please contact admin."); btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-arrow-right-to-bracket"></i> Login'; return; }
+      email=pfx+"@bme.local";
+    }
+
+    const {data,error}=await _supa.auth.signInWithPassword({email,password:pass});
+    if(error){ showErr("Incorrect credentials. Please check and try again."); btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-arrow-right-to-bracket"></i> Login'; return; }
+
+    const {data:profile,error:pErr}=await _supa.from("bme_users").select("*").eq("id",data.user.id).single();
+    if(pErr||!profile){ showErr("Account not configured — contact your administrator."); await _supa.auth.signOut(); btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-arrow-right-to-bracket"></i> Login'; return; }
+
+    sessionStorage.setItem("role",       profile.role);
+    sessionStorage.setItem("hospital",   profile.hospital   || hosp || "All Hospitals");
+    sessionStorage.setItem("technician", profile.technician || tech || "");
+    sessionStorage.setItem("department", profile.department || dept || "");
+
+    const destMap={chief:"chief-dashboard.html",admin:"engineer-dashboard.html",analyst:"analyst-dashboard.html",user:"user-dashboard.html"};
+
+    startLoading(
+      destMap[profile.role]||"user-dashboard.html",
+      profile.display_name||tech||"",
+      profile.role
+    );
+
+  } catch(err){
+    showErr("Login error: "+err.message);
+    btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-arrow-right-to-bracket"></i> Login';
+  }
+});
+
+document.getElementById("togglePassword").addEventListener("click",function(){
+  const i=this.querySelector("i");
+  if(pwInput.type==="password"){pwInput.type="text";i.className="fa-solid fa-eye-slash";}
+  else{pwInput.type="password";i.className="fa-solid fa-eye";}
+});
+
+userType.dispatchEvent(new Event("change"));
+</script>
+
+</body>
+</html>

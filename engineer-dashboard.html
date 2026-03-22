@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BME System — Engineer Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+.app{display:flex;height:100vh;flex-direction:column;}
+.top-header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(0,0,0,0.60);border-bottom:1px solid rgba(79,195,247,0.2);flex-shrink:0;}
+.brand{color:var(--accent);font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.eng-badge{background:rgba(79,195,247,0.15);color:var(--accent);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(79,195,247,0.25);}
+.hdr-right{display:flex;align-items:center;gap:14px;}
+.eng-chip .uname{color:var(--accent);font-size:13px;font-weight:600;text-align:right;}
+.eng-chip .uhosp{color:var(--muted);font-size:11px;text-align:right;}
+.logout-btn{background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;font-family:'Poppins',sans-serif;font-size:12px;display:flex;align-items:center;gap:7px;transition:all 0.15s;}
+.logout-btn:hover{border-color:#e74c3c;color:#e74c3c;}
+.body-wrap{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:230px;flex-shrink:0;background:rgba(0,0,0,0.50);border-right:1px solid rgba(79,195,247,0.12);padding:16px 0;display:flex;flex-direction:column;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;font-size:13px;cursor:pointer;color:var(--muted);border-left:3px solid transparent;transition:all 0.15s;}
+.nav-item:hover{background:rgba(79,195,247,0.06);color:#fff;}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(79,195,247,0.1);font-weight:600;}
+.nav-item i{width:18px;text-align:center;}
+.nav-section{padding:10px 20px 4px;font-size:10px;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:1px;}
+.sb-footer{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(79,195,247,0.1);}
+.sb-footer .sf-lbl{font-size:11px;color:var(--muted);}
+.sb-footer .sf-name{font-size:13px;color:var(--accent);font-weight:600;margin-top:2px;}
+.sb-footer .sf-role{font-size:11px;color:rgba(79,195,247,0.6);}
+.main-area{flex:1;overflow-y:auto;padding:24px;}
+.page{display:none;}
+.page.active{display:block;}
+.pg-title{font-size:18px;font-weight:600;color:var(--accent);margin-bottom:4px;}
+.pg-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:10px;padding:16px;}
+.stat-card .si{font-size:22px;color:var(--accent);margin-bottom:8px;}
+.stat-card .sv{font-size:26px;font-weight:700;color:#fff;}
+.stat-card .sl{font-size:12px;color:var(--muted);margin-top:3px;}
+.dpanel{background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.08);border-radius:12px;padding:18px;margin-bottom:18px;}
+.dpanel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.dpanel-head h3{font-size:14px;font-weight:600;color:#fff;}
+.srch{background:#111;border:1px solid rgba(79,195,247,0.15);color:var(--accent);padding:8px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;outline:none;width:190px;}
+.dtable{width:100%;border-collapse:collapse;font-size:13px;}
+.dtable th{text-align:left;padding:10px 12px;color:var(--accent);border-bottom:1px solid rgba(79,195,247,0.15);font-size:12px;font-weight:600;}
+.dtable td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgb(203,196,196);vertical-align:middle;}
+.dtable tr:hover td{background:rgba(79,195,247,0.04);}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.p-green{background:rgba(79,195,247,0.15);color:#4FC3F7;}
+.p-amber{background:rgba(255,193,7,0.15);color:#FFC107;}
+.p-red{background:rgba(231,76,60,0.15);color:#e74c3c;}
+.p-blue{background:rgba(33,150,243,0.15);color:#42A5F5;}
+.p-gray{background:rgba(255,255,255,0.07);color:#aaa;}
+.abtn{padding:5px 12px;border-radius:6px;border:none;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:opacity 0.15s;margin-right:4px;}
+.abtn:hover{opacity:0.8;}
+.ab-ok{background:#4FC3F7;color:#000;}
+.ab-no{background:#e74c3c;color:#fff;}
+.ab-edit{background:rgba(79,195,247,0.15);color:#4FC3F7;border:1px solid rgba(79,195,247,0.3);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:6px;}
+.fg label{font-size:12px;color:var(--muted);}
+.fg input,.fg select,.fg textarea{background:#111;border:1px solid rgba(79,195,247,0.15);color:var(--accent);padding:10px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;}
+.fg textarea{resize:vertical;min-height:80px;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(79,195,247,0.45);}
+.fg.full{grid-column:1/-1;}
+.ok-msg{display:none;margin-top:14px;padding:12px 16px;background:rgba(79,195,247,0.12);border:1px solid rgba(79,195,247,0.3);border-radius:8px;color:var(--accent);font-size:13px;}
+.err-msg{display:none;margin-top:14px;padding:12px 16px;background:rgba(231,76,60,0.12);border:1px solid rgba(231,76,60,0.3);border-radius:8px;color:#e74c3c;font-size:13px;}
+.asgn-sel{background:#111;border:1px solid rgba(79,195,247,0.2);color:var(--accent);padding:6px 10px;border-radius:6px;font-size:12px;font-family:'Poppins',sans-serif;}
+.hosp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.hosp-card{background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:10px;padding:16px;}
+.hosp-card .hname{font-size:14px;font-weight:600;color:#fff;margin-bottom:6px;}
+.hosp-card .hstat{font-size:12px;color:var(--muted);}
+.hdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+.hd-green{background:#4FC3F7;}.hd-amber{background:#FFC107;}.hd-red{background:#e74c3c;}
+.empty-row td{text-align:center;color:rgba(255,255,255,0.3);padding:24px;font-size:13px;}
+.man-card{background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:10px;padding:14px;transition:border 0.15s;}
+.man-card:hover{border-color:rgba(79,195,247,0.3);}
+.equip-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.equip-card{background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:12px;overflow:hidden;transition:all 0.15s;cursor:pointer;}
+.equip-card:hover{border-color:rgba(79,195,247,0.4);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.3);}
+.equip-card-img{width:100%;height:140px;object-fit:cover;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.equip-card-img img{width:100%;height:140px;object-fit:cover;display:block;}
+.equip-card-img .no-img{display:flex;flex-direction:column;align-items:center;justify-content:center;height:140px;color:rgba(255,255,255,0.2);font-size:12px;gap:6px;}
+.equip-card-img .no-img i{font-size:28px;}
+.equip-card-body{padding:12px;}
+.equip-card-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;cursor:pointer;}
+.equip-card-name:hover{color:var(--accent);}
+.equip-card-dept{font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:8px;}
+.equip-card-actions{display:flex;gap:6px;margin-top:8px;}
+.dept-badge{background:rgba(79,195,247,0.1);color:var(--accent);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(79,195,247,0.2);}
+#equipModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+#equipModal.show{display:flex;}
+.equip-modal-box{background:#1a1a1a;border:1px solid rgba(79,195,247,0.2);border-radius:16px;width:100%;max-width:560px;overflow:hidden;}
+.equip-modal-img{width:100%;height:220px;object-fit:cover;background:#111;display:flex;align-items:center;justify-content:center;}
+.equip-modal-img img{width:100%;height:220px;object-fit:cover;display:block;}
+.equip-modal-img .no-img-lg{display:flex;flex-direction:column;align-items:center;justify-content:center;height:220px;color:rgba(255,255,255,0.15);gap:8px;}
+.equip-modal-img .no-img-lg i{font-size:48px;}
+.equip-modal-body{padding:20px;}
+.equip-modal-title{font-size:18px;font-weight:600;color:#fff;margin-bottom:16px;}
+.equip-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.equip-detail-item{background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.08);border-radius:8px;padding:10px 14px;}
+.equip-detail-label{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+.equip-detail-value{font-size:14px;font-weight:600;color:#fff;}
+.equip-modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.equip-modal-close:hover{background:rgba(231,76,60,0.3);}
+.modal-img-upload{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 14px;background:rgba(79,195,247,0.08);border:1px solid rgba(79,195,247,0.2);border-radius:8px;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;}
+.modal-img-upload input{display:none;}
+.loading-row td{text-align:center;color:var(--accent);padding:20px;font-size:13px;}
+@keyframes db-pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top-header">
+  <div class="brand"><i class="fa-solid fa-stethoscope"></i> Biomedical Equipment Maintenance
+    <span class="eng-badge"><i class="fa-solid fa-user-gear" style="margin-right:5px;"></i>Engineer</span>
+  </div>
+  <div class="hdr-right">
+    <div class="eng-chip">
+      <div class="uname" id="hdr-tech">—</div>
+      <div class="uhosp" id="hdr-hosp">—</div>
+    </div>
+    <div id="db-status" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);">
+      <span style="width:8px;height:8px;border-radius:50%;background:#888;display:inline-block;"></span>
+      <span style="font-size:11px;color:#888;">Checking...</span>
+    </div>
+    <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+</div>
+<div class="body-wrap">
+  <div class="sidebar">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="nav(this,'overview')"><i class="fa-solid fa-gauge-high"></i> Dashboard</div>
+    <div class="nav-section">Equipment</div>
+    <div class="nav-item" onclick="nav(this,'equipment')"><i class="fa-solid fa-hospital-user"></i> Equipment List</div>
+    <div class="nav-item" onclick="nav(this,'addequip')"><i class="fa-solid fa-circle-plus"></i> Add Equipment</div>
+    <div class="nav-section">Requests</div>
+    <div class="nav-item" onclick="nav(this,'requests')"><i class="fa-solid fa-triangle-exclamation"></i> Fault Requests</div>
+    <div class="nav-item" onclick="nav(this,'assign')"><i class="fa-solid fa-user-gear"></i> Assign Technicians</div>
+    <div class="nav-section">Workshop</div>
+    <div class="nav-item" onclick="nav(this,'receival')"><i class="fa-solid fa-truck-ramp-box"></i> Machine Receival</div>
+    <div class="nav-item" onclick="nav(this,'collection')"><i class="fa-solid fa-hand-holding-box"></i> Machine Collection</div>
+    <div class="nav-item" onclick="nav(this,'inventory')"><i class="fa-solid fa-boxes-stacked"></i> Inventory / Stock</div>
+    <div class="nav-item" onclick="nav(this,'workplan')"><i class="fa-solid fa-file-pdf"></i> My Work Plan</div>
+    <div class="nav-section">Reports</div>
+    <div class="nav-item" onclick="nav(this,'hospitals')"><i class="fa-solid fa-hospital"></i> All Hospitals</div>
+    <div class="nav-item" onclick="nav(this,'schedule')"><i class="fa-solid fa-calendar-days"></i> Maintenance Schedule</div>
+    <div class="nav-item" onclick="nav(this,'manuals')"><i class="fa-solid fa-book-medical"></i> Maintenance Manuals</div>
+    <div class="sb-footer">
+      <div class="sf-lbl">Logged in as</div>
+      <div class="sf-name" id="sb-tech">—</div>
+      <div class="sf-role" id="sb-hosp">— · Engineer</div>
+    </div>
+  </div>
+  <div class="main-area">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-overview">
+      <div class="pg-title">Engineer Dashboard</div>
+      <div class="pg-sub" id="ov-sub">Biomedical Maintenance Overview</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-hospital"></i></div><div class="sv" id="ov-hosp">0</div><div class="sl">Hospitals (Network)</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-hospital-user"></i></div><div class="sv" id="ov-equip">0</div><div class="sl">Total Equipment</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-triangle-exclamation" style="color:#FFC107;"></i></div><div class="sv" id="ov-pending">0</div><div class="sl">Pending Requests</div></div>
+        <div class="stat-card"><div class="si"><i class="fa-solid fa-circle-xmark" style="color:#e74c3c;"></i></div><div class="sv" id="ov-overdue">0</div><div class="sl">Overdue Maintenance</div></div>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;color:#FFC107;"></i>Latest Fault Requests</h3></div>
+        <table class="dtable"><thead><tr><th>Ref #</th><th>Hospital</th><th>Equipment</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody id="ov-faults"><tr class="loading-row"><td colspan="5"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- EQUIPMENT LIST -->
+    <div class="page" id="page-equipment">
+      <div class="pg-title"><i class="fa-solid fa-hospital-user" style="margin-right:8px;"></i>Equipment List</div>
+      <div class="pg-sub">Your department equipment — filter by ward below.</div>
+      <div id="dept-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
+      <div class="dpanel">
+        <div class="dpanel-head">
+          <h3 id="equip-dept-heading">All Equipment</h3>
+          <input class="srch" id="eq-srch" placeholder="Search..." oninput="renderEquipment()">
+        </div>
+        <div class="equip-cards" id="eq-cards"><div style="padding:20px;color:var(--muted);font-size:13px;"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+      </div>
+      <div class="dpanel" style="border-color:rgba(79,195,247,0.15);">
+        <div class="dpanel-head">
+          <h3><i class="fa-solid fa-sliders" style="margin-right:8px;color:var(--accent);"></i>Manage My Departments</h3>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Add the wards you are responsible for.</p>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+          <div class="fg" style="flex:1;min-width:200px;">
+            <label>Ward / Department Name</label>
+            <input type="text" id="new-dept-input" placeholder="e.g. Labour Ward, OPD, Maternity"
+              style="background:#111;border:1px solid rgba(79,195,247,0.15);color:var(--accent);padding:10px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;width:100%;">
+          </div>
+          <button class="btn" onclick="addMyDept()" style="margin-bottom:0;height:42px;">
+            <i class="fa-solid fa-plus"></i> Add Ward
+          </button>
+        </div>
+        <div id="my-depts-list" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- ADD EQUIPMENT -->
+    <div class="page" id="page-addequip">
+      <div class="pg-title"><i class="fa-solid fa-circle-plus" style="margin-right:8px;"></i>Add Equipment</div>
+      <div class="pg-sub">Register new biomedical equipment into the system.</div>
+      <div class="dpanel">
+        <form id="addForm">
+          <div class="fgrid">
+            <div class="fg"><label>Equipment Name</label><input type="text" id="ae-name" placeholder="e.g. Ventilator A4" required></div>
+            <div class="fg"><label>Serial Number</label><input type="text" id="ae-serial" placeholder="e.g. V-2204" required></div>
+            <div class="fg"><label>Model</label><input type="text" id="ae-model" placeholder="e.g. Philips Efficia CM10"></div>
+            <div class="fg"><label>Barcode / Asset Tag</label><input type="text" id="ae-barcode" placeholder="e.g. BME-00142"></div>
+            <div class="fg"><label>Hospital</label>
+              <select id="ae-hosp" required><option value="">-- Select Hospital --</option>
+                <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+                <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+                <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+                <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+                <option>Kadoma General</option><option>Banket</option></select></div>
+            <div class="fg"><label>Department / Ward</label>
+              <select id="ae-dept" required><option value="">-- Select Department --</option></select>
+              <small style="color:rgba(255,255,255,0.3);font-size:11px;margin-top:4px;">Add departments in Equipment List first.</small>
+            </div>
+            <div class="fg"><label>Last Service Date</label><input type="date" id="ae-service"></div>
+            <div class="fg"><label>Next Service Date</label><input type="date" id="ae-next"></div>
+            <div class="fg"><label>Status</label>
+              <select id="ae-status"><option>Operational</option><option>PM Due</option><option>Under Repair</option><option>Decommissioned</option></select></div>
+            <div class="fg"><label>Assigned Technician</label>
+              <select id="ae-tech"><option value="">-- Unassigned --</option>
+                <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+                <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+                <option>Adonia Chitevere</option><option>Sam Maremera</option></select></div>
+            <div class="fg full"><label><i class="fa-solid fa-image" style="margin-right:5px;"></i>Equipment Image</label>
+              <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(79,195,247,0.06);border:1px dashed rgba(79,195,247,0.25);border-radius:8px;cursor:pointer;color:var(--accent);font-size:13px;font-family:'Poppins',sans-serif;">
+                <i class="fa-solid fa-upload"></i>
+                <span id="ae-img-label">Click to choose image...</span>
+                <input type="file" id="ae-image" accept="image/*" style="display:none;" onchange="previewEquipImg(this)">
+              </label>
+              <div id="ae-img-preview" style="display:none;margin-top:10px;position:relative;width:fit-content;">
+                <img id="ae-img-thumb" style="height:100px;border-radius:8px;border:1px solid rgba(79,195,247,0.2);" src="" alt="preview"/>
+                <button type="button" onclick="clearEquipImg()" style="position:absolute;top:-6px;right:-6px;background:#e74c3c;border:none;color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;">✕</button>
+              </div>
+            </div>
+            <div class="fg full"><label>Notes</label><textarea id="ae-notes" placeholder="Additional notes..."></textarea></div>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;">
+            <button type="submit" class="btn" id="ae-save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Equipment</button>
+            <button type="reset" class="btn secondary"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+          </div>
+          <div class="ok-msg" id="add-ok"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Equipment added successfully.</div>
+          <div class="err-msg" id="add-err"><i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i><span id="add-err-msg">Error saving.</span></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FAULT REQUESTS -->
+    <div class="page" id="page-requests">
+      <div class="pg-title"><i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;"></i>Fault Requests</div>
+      <div class="pg-sub">Approve or reject fault reports submitted by hospital users.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>All Requests</h3>
+          <input class="srch" id="req-srch" placeholder="Search..." oninput="renderFaults()"></div>
+        <table class="dtable"><thead><tr><th>Ref #</th><th>Hospital</th><th>Equipment</th><th>Fault</th><th>Priority</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="req-body"><tr class="loading-row"><td colspan="8"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- ASSIGN TECHNICIANS -->
+    <div class="page" id="page-assign">
+      <div class="pg-title"><i class="fa-solid fa-user-gear" style="margin-right:8px;"></i>Assign Technicians</div>
+      <div class="pg-sub">Assign technicians to open fault repairs.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Open Jobs</h3></div>
+        <table class="dtable"><thead><tr><th>Ref #</th><th>Hospital</th><th>Equipment</th><th>Type</th><th>Assign To</th><th>Action</th></tr></thead>
+        <tbody id="assign-body"><tr class="loading-row"><td colspan="6"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- MACHINE RECEIVAL -->
+    <div class="page" id="page-receival">
+      <div class="pg-title"><i class="fa-solid fa-truck-ramp-box" style="margin-right:8px;"></i>Machine Receival</div>
+      <div class="pg-sub">Log machines received at the workshop.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>New Receival Entry</h3></div>
+        <form id="recvForm">
+          <div class="fgrid">
+            <div class="fg"><label>Date Received</label><input type="date" id="rv-date" required></div>
+            <div class="fg"><label>Machine Name</label><input type="text" id="rv-name" placeholder="e.g. Ventilator" required></div>
+            <div class="fg"><label>Machine Model</label><input type="text" id="rv-model" placeholder="e.g. Philips Efficia CM10" required></div>
+            <div class="fg"><label>Serial Number</label><input type="text" id="rv-serial" placeholder="e.g. SN-4421-X" required></div>
+            <div class="fg"><label>Hospital</label>
+              <select id="rv-hosp" required><option value="">-- Select Hospital --</option>
+                <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+                <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+                <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+                <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+                <option>Kadoma General</option><option>Banket</option></select></div>
+            <div class="fg"><label>Department</label>
+              <select id="rv-dept">
+                <option value="">-- Select Department --</option>
+                <option>Casualty / Emergency</option><option>Private Ward</option><option>OPD (Outpatients)</option>
+                <option>ICU</option><option>Mother &amp; Child</option><option>Labour Ward</option>
+                <option>Maternity</option><option>Theatre</option><option>Rehabilitation</option>
+                <option>Paediatric</option><option>C.S.S.D</option><option>Gynaecology</option>
+                <option>Male Medical</option><option>Female Medical</option><option>Female Surgical</option>
+                <option>Male Surgical</option><option>X-Ray</option><option>Laboratory</option><option>Renal Plant</option>
+              </select></div>
+            <div class="fg"><label>Fault Description</label><input type="text" id="rv-fault" placeholder="Brief description"></div>
+            <div class="fg"><label>Handed Over By</label><input type="text" id="rv-handedby" placeholder="Name of person handing over"></div>
+            <div class="fg"><label>Received By</label>
+              <select id="rv-recvby"><option value="">-- Select Technician --</option>
+                <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+                <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+                <option>Adonia Chitevere</option><option>Sam Maremera</option></select></div>
+            <div class="fg full"><label>Additional Notes</label><textarea id="rv-notes" placeholder="Any extra notes..."></textarea></div>
+          </div>
+          <div style="margin-top:20px;padding:20px;background:rgba(79,195,247,0.04);border:1px solid rgba(79,195,247,0.18);border-radius:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <i class="fa-solid fa-clipboard-list" style="color:var(--accent);font-size:18px;"></i>
+                <span style="font-size:15px;font-weight:600;color:#fff;">Standard Operating Procedures (SOPs)</span>
+                <span style="font-size:11px;color:rgba(79,195,247,0.5);padding:2px 8px;background:rgba(79,195,247,0.08);border-radius:10px;">Answer YES / NO for each checkpoint</span>
+              </div>
+            </div>
+
+            <!-- Live score dashboard -->
+            <div id="sop-score-panel" style="margin-bottom:18px;padding:16px;background:rgba(0,0,0,0.3);border:1px solid rgba(79,195,247,0.12);border-radius:10px;">
+              <!-- Stats row -->
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+                <div style="text-align:center;">
+                  <div style="font-size:22px;font-weight:700;color:#fff;" id="sop-stat-answered">0</div>
+                  <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;">Answered</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-size:22px;font-weight:700;color:#4FC3F7;" id="sop-stat-yes">0</div>
+                  <div style="font-size:10px;color:rgba(79,195,247,0.5);text-transform:uppercase;letter-spacing:0.5px;">YES Passed</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-size:22px;font-weight:700;color:#e74c3c;" id="sop-stat-no">0</div>
+                  <div style="font-size:10px;color:rgba(231,76,60,0.5);text-transform:uppercase;letter-spacing:0.5px;">NO Failed</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-size:22px;font-weight:700;color:#FFC107;" id="sop-stat-pct">0%</div>
+                  <div style="font-size:10px;color:rgba(255,193,7,0.5);text-transform:uppercase;letter-spacing:0.5px;">Pass Rate</div>
+                </div>
+              </div>
+
+              <!-- Progress bar -->
+              <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:5px;">
+                  <span>Inspection Progress</span>
+                  <span id="sop-progress-label">0 / 16 answered</span>
+                </div>
+                <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;">
+                  <div id="sop-progress-fill" style="height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width 0.3s ease;"></div>
+                </div>
+              </div>
+
+              <!-- Score bar (YES % out of answered) -->
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:5px;">
+                  <span>Compliance Score</span>
+                  <span id="sop-score-label">—</span>
+                </div>
+                <div style="height:12px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;display:flex;">
+                  <div id="sop-bar-yes" style="height:100%;width:0%;background:#4FC3F7;border-radius:99px 0 0 99px;transition:width 0.3s ease;"></div>
+                  <div id="sop-bar-no"  style="height:100%;width:0%;background:#e74c3c;transition:width 0.3s ease;"></div>
+                  <div id="sop-bar-na"  style="height:100%;width:0%;background:#FFC107;transition:width 0.3s ease;"></div>
+                </div>
+                <div style="display:flex;gap:12px;margin-top:5px;">
+                  <span style="font-size:10px;color:#4FC3F7;"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#4FC3F7;margin-right:4px;"></span>YES</span>
+                  <span style="font-size:10px;color:#e74c3c;"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#e74c3c;margin-right:4px;"></span>NO</span>
+                  <span style="font-size:10px;color:#FFC107;"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#FFC107;margin-right:4px;"></span>N/A</span>
+                </div>
+              </div>
+
+              <!-- VERDICT banner -->
+              <div id="sop-verdict" style="display:none;margin-top:14px;padding:14px 18px;border-radius:10px;display:flex;align-items:center;gap:14px;">
+                <div id="sop-verdict-icon" style="font-size:28px;flex-shrink:0;"></div>
+                <div>
+                  <div id="sop-verdict-title" style="font-size:15px;font-weight:700;"></div>
+                  <div id="sop-verdict-sub"   style="font-size:12px;margin-top:3px;opacity:0.8;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SOP header fields -->
+            <div class="fgrid" style="margin-bottom:16px;">
+              <div class="fg"><label>SOP Type</label>
+                <select id="rv-sop-type">
+                  <option value="">-- Select SOP Type --</option>
+                  <option>Preventive Maintenance SOP</option><option>Calibration SOP</option>
+                  <option>Cleaning &amp; Disinfection SOP</option><option>Electrical Safety Testing SOP</option>
+                  <option>Installation SOP</option><option>Repair &amp; Troubleshooting SOP</option>
+                  <option>Incoming Inspection SOP</option><option>User Training SOP</option><option>Other</option>
+                </select></div>
+              <div class="fg"><label>Performed By</label>
+                <select id="rv-sop-by">
+                  <option value="">-- Select Technician --</option>
+                  <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+                  <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+                  <option>Adonia Chitevere</option><option>Sam Maremera</option>
+                </select></div>
+              <div class="fg"><label>SOP Reference Number</label>
+                <input type="text" id="rv-sop-ref" placeholder="e.g. SOP-BME-001"></div>
+              <div class="fg"><label>Date of SOP</label>
+                <input type="date" id="rv-sop-date"></div>
+            </div>
+
+            <!-- YES/NO Checklist -->
+            <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">
+              <i class="fa-solid fa-list-check" style="margin-right:6px;"></i>Inspection Checklist
+            </div>
+            <div id="sop-checklist" style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+              <!-- rows injected by JS -->
+            </div>
+
+            <!-- Safety remarks -->
+            <div class="fg full" style="margin-top:4px;">
+              <label>Safety Observations / Remarks</label>
+              <textarea id="rv-sop-remarks" rows="3" placeholder="Any safety concerns, missing parts, or additional notes..."></textarea>
+            </div>
+            <!-- hidden outcome field set automatically -->
+            <input type="hidden" id="rv-sop-outcome" value="">
+            <input type="hidden" id="rv-sop-steps" value="">
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;">
+            <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Save Receival</button>
+            <button type="reset" class="btn secondary">Clear</button>
+          </div>
+          <div class="ok-msg" id="rv-ok"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Machine receival logged.</div>
+          <div class="err-msg" id="rv-err">Error saving receival.</div>
+        </form>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Receival Log</h3>
+          <input class="srch" id="rv-srch" placeholder="Search..." oninput="renderReceival()"></div>
+        <table class="dtable"><thead><tr><th>Date</th><th>Machine</th><th>Model</th><th>Serial</th><th>Hospital</th><th>Received By</th><th>Status</th><th>SOP</th><th></th></tr></thead>
+        <tbody id="rv-body"><tr class="loading-row"><td colspan="9"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- MACHINE COLLECTION -->
+    <div class="page" id="page-collection">
+      <div class="pg-title"><i class="fa-solid fa-hand-holding-box" style="margin-right:8px;"></i>Machine Collection</div>
+      <div class="pg-sub">Log machines being collected after repair.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>New Collection Entry</h3></div>
+        <form id="collForm">
+          <div class="fgrid">
+            <div class="fg"><label>Date of Collection</label><input type="date" id="cl-date" required></div>
+            <div class="fg"><label>Machine Model</label><input type="text" id="cl-model" required></div>
+            <div class="fg"><label>Serial Number</label><input type="text" id="cl-serial"></div>
+            <div class="fg"><label>Hospital</label>
+              <select id="cl-hosp" required><option value="">-- Select Hospital --</option>
+                <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+                <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+                <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+                <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+                <option>Kadoma General</option><option>Banket</option></select></div>
+            <div class="fg"><label>Repair Summary</label><input type="text" id="cl-summary"></div>
+            <div class="fg"><label>Condition on Return</label>
+              <select id="cl-cond"><option>Fully Repaired — Operational</option><option>Partially Repaired — Monitor</option><option>Awaiting Parts — Returned Temporarily</option></select></div>
+            <div class="fg"><label>Handed Over By (Engineer)</label>
+              <select id="cl-handedby"><option value="">-- Select Technician --</option>
+                <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+                <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+                <option>Adonia Chitevere</option><option>Sam Maremera</option></select></div>
+            <div class="fg"><label>Received By (Hospital)</label><input type="text" id="cl-recvby"></div>
+            <div class="fg full"><label>Notes</label><textarea id="cl-notes"></textarea></div>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;">
+            <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Save Collection</button>
+            <button type="reset" class="btn secondary">Clear</button>
+          </div>
+          <div class="ok-msg" id="cl-ok"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Machine collection logged.</div>
+          <div class="err-msg" id="cl-err">Error saving collection.</div>
+        </form>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Collection Log</h3>
+          <input class="srch" id="cl-srch" placeholder="Search..." oninput="renderCollection()"></div>
+        <table class="dtable"><thead><tr><th>Date</th><th>Model</th><th>Serial</th><th>Hospital</th><th>Handed By</th><th>Received By</th><th>Condition</th><th></th></tr></thead>
+        <tbody id="cl-body"><tr class="loading-row"><td colspan="8"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="page" id="page-inventory">
+      <div class="pg-title"><i class="fa-solid fa-boxes-stacked" style="margin-right:8px;"></i>Inventory / Stock Take</div>
+      <div class="pg-sub">Track accessories and consumables issued to hospitals.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Record Stock Issue</h3></div>
+        <form id="stockForm">
+          <div class="fgrid">
+            <div class="fg"><label>Date Issued</label><input type="date" id="sk-date" required></div>
+            <div class="fg"><label>Hospital</label>
+              <select id="sk-hosp" required><option value="">-- Select Hospital --</option>
+                <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+                <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+                <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+                <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+                <option>Kadoma General</option><option>Banket</option></select></div>
+            <div class="fg"><label>Department / Ward</label>
+              <select id="sk-dept"><option value="">-- Select Department --</option>
+                <option>Casualty / Emergency</option><option>Private Ward</option><option>OPD (Outpatients)</option>
+                <option>ICU</option><option>Mother &amp; Child</option><option>Labour Ward</option>
+                <option>Maternity</option><option>Theatre</option><option>Rehabilitation</option>
+                <option>Paediatric</option><option>C.S.S.D</option><option>Gynaecology</option>
+                <option>Male Medical</option><option>Female Medical</option><option>Female Surgical</option>
+                <option>Male Surgical</option><option>X-Ray</option><option>Laboratory</option>
+                <option>Renal Plant</option><option>Dental</option></select></div>
+            <div class="fg"><label>Item</label>
+              <select id="sk-item" required><option value="">-- Select Item --</option>
+                <option>BP Cuffs</option><option>Paint</option><option>Suction Bottles</option>
+                <option>Suction Pipes</option><option>Laryngoscopes</option><option>Batteries</option>
+                <option>ECG Leads</option><option>Other</option></select></div>
+            <div class="fg"><label>Quantity</label><input type="number" id="sk-qty" min="1" placeholder="e.g. 5" required></div>
+            <div class="fg"><label>Issued By</label>
+              <select id="sk-issuedby"><option value="">-- Select Technician --</option>
+                <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+                <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+                <option>Adonia Chitevere</option><option>Sam Maremera</option></select></div>
+            <div class="fg"><label>Received By (Hospital)</label><input type="text" id="sk-recvby"></div>
+            <div class="fg full"><label>Notes</label><textarea id="sk-notes"></textarea></div>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;">
+            <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
+            <button type="reset" class="btn secondary">Clear</button>
+          </div>
+          <div class="ok-msg" id="sk-ok"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Stock entry saved.</div>
+          <div class="err-msg" id="sk-err">Error saving stock entry.</div>
+        </form>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Stock Summary</h3></div>
+        <div class="stats-row" id="sk-stats" style="margin-bottom:0;"></div>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Issue Log</h3>
+          <input class="srch" id="sk-srch" placeholder="Search..." oninput="renderInventory()"></div>
+        <table class="dtable"><thead><tr><th>Date</th><th>Item</th><th>Qty</th><th>Hospital</th><th>Department</th><th>Issued By</th><th>Received By</th><th></th></tr></thead>
+        <tbody id="sk-body"><tr class="loading-row"><td colspan="8"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- MY WORK PLAN -->
+    <div class="page" id="page-workplan">
+      <div class="pg-title"><i class="fa-solid fa-file-pdf" style="color:#a78bfa;margin-right:8px;"></i>My Work Plan</div>
+      <div class="pg-sub">Upload your monthly work plan PDF — it will automatically appear in the Chief Engineer's Work Plans dashboard.</div>
+
+      <!-- Current uploaded plan -->
+      <div id="wp-current" style="display:none;margin-bottom:20px;">
+        <div class="dpanel" style="border-color:rgba(167,139,250,0.3);">
+          <div class="dpanel-head"><h3><i class="fa-solid fa-circle-check" style="color:#4ade80;margin-right:8px;"></i>Current Work Plan</h3></div>
+          <div style="display:flex;align-items:center;gap:14px;padding:4px 0;">
+            <i class="fa-solid fa-file-pdf" style="font-size:36px;color:#a78bfa;"></i>
+            <div style="flex:1;">
+              <div id="wp-current-name" style="font-size:15px;font-weight:700;color:#a78bfa;"></div>
+              <div id="wp-current-date" style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px;"></div>
+              <div style="font-size:12px;color:#4ade80;margin-top:4px;"><i class="fa-solid fa-check" style="margin-right:4px;"></i>Visible to Chief Engineer</div>
+            </div>
+            <button onclick="viewMyWorkPlan()"
+              style="padding:10px 18px;background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.3);border-radius:9px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;">
+              <i class="fa-solid fa-eye"></i> View PDF
+            </button>
+            <button onclick="deleteMyWorkPlan()"
+              style="padding:10px 18px;background:rgba(231,76,60,0.1);color:#e74c3c;border:1px solid rgba(231,76,60,0.25);border-radius:9px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;">
+              <i class="fa-solid fa-trash"></i> Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload area -->
+      <div class="dpanel" style="border-color:rgba(167,139,250,0.3);">
+        <div class="dpanel-head"><h3><i class="fa-solid fa-cloud-arrow-up" style="color:#a78bfa;margin-right:8px;"></i>Upload / Replace Work Plan</h3></div>
+
+        <div id="wp-upload-area"
+          style="border:2px dashed rgba(167,139,250,0.3);border-radius:14px;padding:48px 32px;text-align:center;cursor:pointer;transition:all 0.2s;"
+          onclick="document.getElementById('wp-file-input').click()"
+          ondragover="event.preventDefault();this.style.borderColor='#a78bfa';this.style.background='rgba(167,139,250,0.05)';"
+          ondragleave="this.style.borderColor='rgba(167,139,250,0.3)';this.style.background='';"
+          ondrop="handleWpDrop(event)">
+          <i class="fa-solid fa-file-pdf" style="font-size:48px;color:rgba(167,139,250,0.4);margin-bottom:16px;display:block;"></i>
+          <div style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:6px;">Click or drag &amp; drop your Work Plan PDF here</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.3);">PDF files only · Max 5MB</div>
+          <div id="wp-filename" style="margin-top:14px;font-size:14px;color:#a78bfa;font-weight:700;display:none;">
+            <i class="fa-solid fa-file-check" style="margin-right:6px;"></i><span id="wp-fname-text"></span>
+          </div>
+          <input type="file" id="wp-file-input" accept="application/pdf" style="display:none;" onchange="handleWpSelect(this)">
+        </div>
+
+        <div style="margin-top:20px;display:flex;gap:12px;align-items:center;">
+          <button id="wp-save-btn" onclick="saveWorkPlan()" disabled
+            style="padding:12px 28px;background:#a78bfa;color:#000;border:none;border-radius:10px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:9px;opacity:0.4;transition:opacity 0.2s;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload to Chief Dashboard
+          </button>
+          <div id="wp-status" style="font-size:13px;color:rgba(255,255,255,0.4);"></div>
+        </div>
+      </div>
+
+      <!-- How it works info -->
+      <div style="margin-top:16px;padding:14px 18px;background:rgba(79,195,247,0.06);border:1px solid rgba(79,195,247,0.15);border-radius:10px;font-size:13px;color:rgba(79,195,247,0.8);display:flex;gap:12px;align-items:flex-start;">
+        <i class="fa-solid fa-circle-info" style="margin-top:1px;flex-shrink:0;"></i>
+        <div>Once uploaded, your work plan will immediately appear under <strong>Work Plans</strong> in the Chief Engineer's dashboard. Only your most recent upload is kept — uploading a new one replaces the old one.</div>
+      </div>
+    </div>
+
+    <!-- ALL HOSPITALS -->
+    <div class="page" id="page-hospitals">
+      <div class="pg-title"><i class="fa-solid fa-hospital" style="margin-right:8px;"></i>All Hospitals</div>
+      <div class="pg-sub">Network overview based on Supabase data.</div>
+      <div class="hosp-grid" id="hosp-grid"><div style="padding:20px;color:var(--muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+    </div>
+
+    <!-- MAINTENANCE SCHEDULE -->
+    <div class="page" id="page-schedule">
+      <div class="pg-title"><i class="fa-solid fa-calendar-days" style="margin-right:8px;"></i>Maintenance Schedule</div>
+      <div class="pg-sub">Add and manage preventive maintenance schedule.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Add Schedule Entry</h3></div>
+        <form id="schedForm">
+          <div class="fgrid">
+            <div class="fg"><label>Equipment</label><input type="text" id="sc-equip" required></div>
+            <div class="fg"><label>Hospital</label>
+              <select id="sc-hosp" required><option value="">-- Select Hospital --</option>
+                <option>Chinhoyi Hospital</option><option>Chidamoyo Mission</option><option>Kariba</option>
+                <option>Karoi</option><option>Norton Hospital</option><option>Sanyati Baptist Mission</option>
+                <option>Chegutu Hospital</option><option>Father Ohea</option><option>Siyakobvu</option>
+                <option>St Ruperts</option><option>St Michaels</option><option>Makonde Christian</option>
+                <option>Kadoma General</option><option>Banket</option></select></div>
+            <div class="fg"><label>Maintenance Type</label>
+              <select id="sc-type"><option>Preventive Maintenance</option><option>Calibration</option>
+                <option>Filter Change</option><option>Inspection</option><option>Battery Check</option>
+                <option>Full Service</option><option>Other</option></select></div>
+            <div class="fg"><label>Scheduled Date</label><input type="date" id="sc-date" required></div>
+            <div class="fg"><label>Assigned Technician</label>
+              <select id="sc-tech"><option value="">-- Select Technician --</option>
+                <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+                <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+                <option>Adonia Chitevere</option><option>Sam Maremera</option></select></div>
+            <div class="fg"><label>Status</label>
+              <select id="sc-status"><option>Upcoming</option><option>On Track</option><option>Overdue</option><option>Completed</option></select></div>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:12px;">
+            <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Save Schedule</button>
+            <button type="reset" class="btn secondary">Clear</button>
+          </div>
+          <div class="ok-msg" id="sc-ok"><i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Schedule entry saved.</div>
+          <div class="err-msg" id="sc-err">Error saving schedule.</div>
+        </form>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Full Schedule</h3>
+          <input class="srch" id="sc-srch" placeholder="Search..." oninput="renderSchedule()"></div>
+        <table class="dtable"><thead><tr><th>Equipment</th><th>Hospital</th><th>Type</th><th>Date</th><th>Technician</th><th>Status</th><th></th></tr></thead>
+        <tbody id="sc-body"><tr class="loading-row"><td colspan="7"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE MANUALS -->
+    <div class="page" id="page-manuals">
+      <div class="pg-title"><i class="fa-solid fa-book-medical" style="margin-right:8px;"></i>Maintenance Manuals</div>
+      <div class="pg-sub">Upload and view PDF manuals for all biomedical equipment.</div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Upload New Manual</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;">
+          <div class="fg"><label>Equipment Name</label>
+            <select id="mn-equip" class="asgn-sel" style="width:100%;padding:10px 12px;border-radius:8px;font-size:13px;">
+              <option value="">-- Select Equipment --</option>
+              <option>Ventilator</option><option>ECG Monitor</option><option>X-Ray Unit</option>
+              <option>Infusion Pump</option><option>Defibrillator</option><option>Autoclave</option>
+              <option>Suction Unit</option><option>Pulse Oximeter</option><option>Ultrasound</option>
+              <option>Patient Monitor</option><option>Anaesthesia Machine</option>
+              <option>Centrifuge</option><option>Surgical Light</option><option>Nebuliser</option><option>Other</option>
+            </select></div>
+          <div class="fg"><label>Brand / Model</label>
+            <input type="text" id="mn-brand" placeholder="e.g. Philips Efficia CM10" style="background:#111;border:1px solid rgba(79,195,247,0.15);color:var(--accent);padding:10px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;width:100%;"></div>
+          <div class="fg"><label>PDF File</label>
+            <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(79,195,247,0.08);border:1px solid rgba(79,195,247,0.2);border-radius:8px;cursor:pointer;color:var(--accent);font-size:13px;font-family:'Poppins',sans-serif;">
+              <i class="fa-solid fa-upload"></i><span id="mn-file-label">Choose PDF...</span>
+              <input type="file" id="mn-file-input" accept="application/pdf" style="display:none;" onchange="manualFileChosen(this)">
+            </label></div>
+          <div class="fg"><label style="opacity:0;">.</label>
+            <button type="button" class="abtn ab-ok" onclick="addManual()" style="padding:10px 18px;font-size:13px;border-radius:8px;">
+              <i class="fa-solid fa-floppy-disk"></i> Save</button></div>
+        </div>
+        <div id="mn-ok" style="display:none;margin-top:12px;padding:10px 14px;background:rgba(79,195,247,0.12);border:1px solid rgba(79,195,247,0.3);border-radius:8px;color:var(--accent);font-size:13px;">
+          <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>Manual uploaded successfully.</div>
+      </div>
+      <div class="dpanel">
+        <div class="dpanel-head"><h3>Manuals Library</h3>
+          <input class="srch" id="mn-srch" placeholder="Search manuals..." oninput="filterManuals(this.value)"></div>
+        <div id="manuals-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;"></div>
+        <div id="mn-empty" style="padding:30px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px;">
+          <i class="fa-solid fa-book-open" style="font-size:28px;margin-bottom:10px;display:block;"></i>No manuals uploaded yet.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Equipment Modal -->
+<div id="equipModal">
+  <div class="equip-modal-box" style="position:relative;">
+    <button class="equip-modal-close" onclick="closeEquipModal()"><i class="fa-solid fa-xmark"></i></button>
+    <div class="equip-modal-img" id="modal-img-wrap">
+      <div class="no-img-lg"><i class="fa-solid fa-image"></i><span>No image</span></div>
+    </div>
+    <div class="equip-modal-body">
+      <div class="equip-modal-title" id="modal-name">—</div>
+      <div class="equip-modal-grid">
+        <div class="equip-detail-item"><div class="equip-detail-label">Manufacturer</div><div class="equip-detail-value" id="modal-mfr" style="color:#4FC3F7;">—</div></div>
+        <div class="equip-detail-item"><div class="equip-detail-label">Model</div><div class="equip-detail-value" id="modal-model">—</div></div>
+        <div class="equip-detail-item"><div class="equip-detail-label">Serial Number</div><div class="equip-detail-value" id="modal-serial" style="font-size:12px;word-break:break-all;">—</div></div>
+        <div class="equip-detail-item"><div class="equip-detail-label">Barcode</div><div class="equip-detail-value" id="modal-barcode">—</div></div>
+        <div class="equip-detail-item"><div class="equip-detail-label">Department</div><div class="equip-detail-value" id="modal-dept">—</div></div>
+        <div class="equip-detail-item"><div class="equip-detail-label">Hospital</div><div class="equip-detail-value" id="modal-hosp">—</div></div>
+      </div>
+
+      <!-- Service Dates row -->
+      <div style="margin-top:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.1);border-radius:10px;padding:12px 16px;">
+        <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;"><i class="fa-solid fa-calendar-check" style="margin-right:6px;color:#4FC3F7;"></i>Service Dates</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px;">Last Service</div>
+            <input type="date" id="modal-last-service"
+              style="background:#111;border:1px solid rgba(79,195,247,0.2);color:#fff;padding:7px 10px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;outline:none;width:100%;cursor:pointer;">
+          </div>
+          <div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-bottom:4px;">Next Service</div>
+            <input type="date" id="modal-next-service"
+              style="background:#111;border:1px solid rgba(255,193,7,0.25);color:#fff;padding:7px 10px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;outline:none;width:100%;cursor:pointer;">
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <button onclick="saveModalDates()" style="padding:7px 16px;background:#4FC3F7;color:#000;border:none;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Dates
+          </button>
+          <span id="modal-dates-msg" style="font-size:12px;color:#4ade80;display:none;"><i class="fa-solid fa-circle-check"></i> Dates saved</span>
+        </div>
+      </div>
+      <!-- Status change row -->
+      <div style="margin-top:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(79,195,247,0.15);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">Status</div>
+          <div id="modal-status-pill">—</div>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <select id="modal-status-select" style="background:#111;border:1px solid rgba(79,195,247,0.25);color:#fff;padding:7px 12px;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;outline:none;cursor:pointer;">
+            <option value="Operational">✅ Operational</option>
+            <option value="PM Due">🔔 PM Due</option>
+            <option value="Under Repair">🔧 Under Repair</option>
+            <option value="Fault Reported">⚠️ Fault Reported</option>
+            <option value="Decommissioned">❌ Decommissioned</option>
+          </select>
+          <button onclick="saveModalStatus()" style="padding:7px 16px;background:#4FC3F7;color:#000;border:none;border-radius:8px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-floppy-disk"></i> Save
+          </button>
+          <span id="modal-status-msg" style="font-size:12px;color:#4ade80;display:none;"><i class="fa-solid fa-circle-check"></i> Saved</span>
+        </div>
+      </div>
+      <label class="modal-img-upload" id="modal-img-upload-label" style="margin-top:12px;">
+        <i class="fa-solid fa-camera"></i> Change Image
+        <input type="file" id="modal-img-input" accept="image/*" onchange="updateEquipImage(this)">
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Viewer Modal -->
+<div id="pdfViewerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:10000;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+  <div style="width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <span id="pdfViewerTitle" style="color:var(--accent);font-size:15px;font-weight:600;">Manual</span>
+    <button onclick="closePdfViewer()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <iframe id="pdfViewerFrame" src="" style="width:100%;max-width:900px;height:75vh;border:none;border-radius:10px;background:#fff;"></iframe>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="db.js"></script>
+<script>
+/* ── Session check ── */
+const _role = sessionStorage.getItem("role");
+const _hosp = sessionStorage.getItem("hospital");
+const _tech = sessionStorage.getItem("technician");
+if (!_role || !_hosp || _role !== "admin") window.location.href = "index.html";
+
+// ── Supabase Auth session guard ──
+(async () => {
+  const _sc = supabase.createClient(
+    "https://eyglitqkxwdkutsteojh.supabase.co",
+    "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK",
+    { auth:{ persistSession:true, autoRefreshToken:true, storage:sessionStorage }}
+  );
+  const { data } = await _sc.auth.getSession();
+  if (!data.session) { sessionStorage.clear(); window.location.href = "index.html"; }
+  // Keep JWT refreshed
+  _sc.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") { sessionStorage.clear(); window.location.href = "index.html"; }
+  });
+})();
+
+document.getElementById("hdr-tech").textContent = _tech || "Engineer";
+document.getElementById("hdr-hosp").textContent = _hosp;
+document.getElementById("sb-tech").textContent  = _tech || "Engineer";
+document.getElementById("sb-hosp").textContent  = _hosp + " · Engineer";
+document.getElementById("ov-sub").textContent   = _hosp + " · Engineer Dashboard";
+
+const today = new Date().toISOString().split("T")[0];
+
+/* ── Department key (per-technician, stored in localStorage for UI prefs only) ── */
+const _deptKey = "myDepts_" + (_tech || "default").replace(/\s+/g, "_");
+let _activeDept = "all";
+
+/* ── Cached data ── */
+let _cachedEquip    = [];
+let _cachedFaults   = [];
+let _cachedSchedule = [];
+let _cachedReceival = [];
+let _cachedCollection = [];
+let _cachedInventory  = [];
+let _cachedImages   = [];
+
+/* ── Status pill ── */
+function statusPill(s) {
+  const m = {
+    Operational:"p-green","PM Due":"p-amber","Fault Reported":"p-red","Under Repair":"p-red","PM Soon":"p-amber",
+    Pending:"p-amber",Accepted:"p-green",Rejected:"p-red","In Progress":"p-blue",Completed:"p-green",
+    "On Track":"p-green",Overdue:"p-red",Upcoming:"p-amber",
+    "Fully Repaired — Operational":"p-green","Partially Repaired — Monitor":"p-amber",
+    "Awaiting Parts — Returned Temporarily":"p-amber","In Repair":"p-blue"
+  };
+  return `<span class="pill ${m[s]||"p-gray"}">${s}</span>`;
+}
+
+/* ── Navigation ── */
+function nav(el, id) {
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("page-" + id).classList.add("active");
+  const map = {
+    overview: renderOverview, equipment: () => { renderDeptTabs(); renderMyDeptsList(); renderEquipment(); },
+    requests: renderFaults, assign: renderAssign,
+    receival: renderReceival, collection: renderCollection,
+    inventory: renderInventory, workplan: loadMyWorkPlan, hospitals: renderHospitals,
+    schedule: renderSchedule, manuals: renderManuals,
+    addequip: populateAeDeptDropdown,
+  };
+  if (map[id]) map[id]();
+}
+
+/* ── My Departments (localStorage — UI preference only) ── */
+function getMyDepts()  { return JSON.parse(localStorage.getItem(_deptKey) || "[]"); }
+function saveMyDepts(d){ localStorage.setItem(_deptKey, JSON.stringify(d)); }
+
+function addMyDept() {
+  const input = document.getElementById("new-dept-input");
+  const name  = input.value.trim();
+  if (!name) return alert("Please enter a department name");
+  const depts = getMyDepts();
+  if (depts.includes(name)) return alert("Already added");
+  depts.push(name);
+  saveMyDepts(depts);
+  input.value = "";
+  renderDeptTabs(); renderMyDeptsList(); populateAeDeptDropdown();
+}
+
+function removeMyDept(name) {
+  if (!confirm("Remove '" + name + "'?")) return;
+  const depts = getMyDepts().filter(d => d !== name);
+  saveMyDepts(depts);
+  if (_activeDept === name) _activeDept = "all";
+  renderDeptTabs(); renderMyDeptsList(); populateAeDeptDropdown(); renderEquipment();
+}
+
+function renderDeptTabs() {
+  const depts  = getMyDepts();
+  const tabsEl = document.getElementById("dept-tabs");
+  if (!tabsEl) return;
+  const all = [{ label:"All", value:"all" }, ...depts.map(d => ({ label:d, value:d }))];
+  tabsEl.innerHTML = all.map(t => {
+    const active = _activeDept === t.value;
+    return `<button onclick="setDeptFilter('${t.value}')"
+      style="padding:7px 16px;border-radius:20px;border:1px solid ${active?"var(--accent)":"rgba(79,195,247,0.2)"};
+      background:${active?"rgba(79,195,247,0.15)":"transparent"};color:${active?"var(--accent)":"var(--muted)"};
+      font-family:'Poppins',sans-serif;font-size:12px;font-weight:${active?"600":"400"};cursor:pointer;">${t.label}</button>`;
+  }).join("");
+}
+
+function renderMyDeptsList() {
+  const depts = getMyDepts();
+  const el    = document.getElementById("my-depts-list");
+  if (!el) return;
+  if (!depts.length) { el.innerHTML = '<span style="font-size:12px;color:rgba(255,255,255,0.25);">No departments added yet.</span>'; return; }
+  el.innerHTML = depts.map(d =>
+    `<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(79,195,247,0.08);border:1px solid rgba(79,195,247,0.2);border-radius:20px;">
+      <span style="font-size:12px;color:var(--accent);">${d}</span>
+      <button onclick="removeMyDept('${d}')" style="background:none;border:none;color:rgba(231,76,60,0.7);cursor:pointer;font-size:13px;line-height:1;">✕</button>
+    </div>`
+  ).join("");
+}
+
+function populateAeDeptDropdown() {
+  const sel   = document.getElementById("ae-dept");
+  if (!sel) return;
+  const depts = getMyDepts();
+  sel.innerHTML = '<option value="">-- Select Department --</option>' + depts.map(d => `<option>${d}</option>`).join("");
+}
+
+function setDeptFilter(dept) { _activeDept = dept; renderDeptTabs(); renderEquipment(); }
+
+/* ═══════════════════════════════════════════
+   OVERVIEW
+═══════════════════════════════════════════ */
+async function renderOverview() {
+  try {
+    const [equip, faults, sched] = await Promise.all([
+      DB.getEquipmentForTech(_tech), DB.getFaultsForTech(_tech), DB.getScheduleForTech(_tech)
+    ]);
+    const hospitals = [...new Set(equip.map(e => e.hospital))];
+    document.getElementById("ov-hosp").textContent    = hospitals.length;
+    document.getElementById("ov-equip").textContent   = equip.length;
+    document.getElementById("ov-pending").textContent = faults.filter(f => f.status === "Pending").length;
+    document.getElementById("ov-overdue").textContent = sched.filter(s => s.status === "Overdue").length;
+
+    const tbody  = document.getElementById("ov-faults");
+    const recent = faults.slice(0, 5);
+    if (!recent.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No fault requests yet.</td></tr>'; return; }
+    tbody.innerHTML = recent.map(f => `<tr>
+      <td style="color:var(--accent);font-weight:600;">${f.ref}</td>
+      <td>${f.hospital}</td>
+      <td>${f.equipment_name || "—"}</td>
+      <td>${statusPill(f.priority)}</td>
+      <td>${statusPill(f.status)}</td>
+    </tr>`).join("");
+  } catch(e) { console.error(e); }
+}
+
+/* ═══════════════════════════════════════════
+   EQUIPMENT
+═══════════════════════════════════════════ */
+async function renderEquipment() {
+  const q = (document.getElementById("eq-srch") || {}).value?.toLowerCase() || "";
+  try {
+    // Use tech-scoped equipment: Chinhoyi filtered by dept, other hospitals fully
+    let rows = await DB.getEquipmentForTech(_tech);
+    _cachedEquip = await DB.getEquipment(); // full cache for modal lookups
+    if (_activeDept !== "all") rows = rows.filter(e => e.dept === _activeDept);
+    if (q) rows = rows.filter(e => (e.name + (e.serial||"") + (e.model||"") + (e.dept||"") + (e.status||"") + (e.hospital||"")).toLowerCase().includes(q));
+
+    const heading = document.getElementById("equip-dept-heading");
+    if (heading) heading.textContent = _activeDept === "all" ? "All My Equipment" : _activeDept;
+
+    const container = document.getElementById("eq-cards");
+    if (!container) return;
+    if (!rows.length) {
+      container.innerHTML = `<div style="padding:30px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px;grid-column:1/-1;">
+        <i class="fa-solid fa-hospital-user" style="font-size:28px;margin-bottom:10px;display:block;"></i>
+        No equipment${_activeDept!=="all"?" in "+_activeDept:""}. Use "Add Equipment" to register.
+      </div>`;
+      return;
+    }
+
+    const images = await DB.getEquipImages();
+    _cachedImages = images;
+    const pillMap = { Operational:"p-green","PM Due":"p-amber","Under Repair":"p-red","Fault Reported":"p-red",Decommissioned:"p-gray" };
+
+    container.innerHTML = rows.map(e => {
+      const imgData = images.find(i => i.equip_id === e.id);
+      const imgHTML = imgData
+        ? `<img src="${imgData.data_url}" alt="${e.name}" onclick="openEquipModal('${e.id}')" style="width:100%;height:140px;object-fit:cover;display:block;cursor:pointer;">`
+        : `<div class="no-img" onclick="openEquipModal('${e.id}')"><i class="fa-solid fa-image"></i><span>Click to add image</span></div>`;
+      const isChinhoyi = e.hospital === "Chinhoyi Hospital";
+      return `<div class="equip-card">
+        <div class="equip-card-img">${imgHTML}</div>
+        <div class="equip-card-body">
+          <div class="equip-card-name" onclick="openEquipModal('${e.id}')">${e.name}</div>
+          <div class="equip-card-dept"><i class="fa-solid fa-location-dot" style="margin-right:4px;"></i>${e.dept||"—"}</div>
+          ${!isChinhoyi ? `<div style="font-size:10px;color:#FFC107;margin-top:2px;"><i class="fa-solid fa-hospital" style="margin-right:3px;"></i>${e.hospital}</div>` : ""}
+          <span class="pill ${pillMap[e.status]||"p-gray"}" style="font-size:10px;margin-top:4px;display:inline-block;">${e.status}</span>
+          <div class="equip-card-actions">
+            <button class="abtn ab-edit" onclick="editEquipStatus('${e.id}')" style="font-size:11px;padding:4px 8px;">Edit</button>
+            <button class="abtn ab-no"   onclick="deleteEquip('${e.id}')"     style="font-size:11px;padding:4px 8px;"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+  } catch(err) {
+    document.getElementById("eq-cards").innerHTML = `<div style="padding:20px;color:#e74c3c;">Error loading equipment: ${err.message}</div>`;
+  }
+}
+
+/* Image resize helper */
+function resizeAndCropImage(file, targetW, targetH, callback) {
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW; canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      const srcRatio = img.width / img.height;
+      const dstRatio = targetW / targetH;
+      let sx=0, sy=0, sw=img.width, sh=img.height;
+      if (srcRatio > dstRatio) { sw = img.height * dstRatio; sx = (img.width - sw) / 2; }
+      else { sh = img.width / dstRatio; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      callback(canvas.toDataURL("image/jpeg", 0.90));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewEquipImg(input) {
+  const file = input.files[0]; if (!file) return;
+  document.getElementById("ae-img-label").textContent = "Processing...";
+  resizeAndCropImage(file, 800, 560, function(dataUrl) {
+    document.getElementById("ae-img-thumb").src = dataUrl;
+    document.getElementById("ae-img-preview").style.display = "block";
+    document.getElementById("ae-img-label").textContent = file.name + " ✓";
+  });
+}
+
+function clearEquipImg() {
+  document.getElementById("ae-image").value = "";
+  document.getElementById("ae-img-preview").style.display = "none";
+  document.getElementById("ae-img-label").textContent = "Click to choose image...";
+  document.getElementById("ae-img-thumb").src = "";
+}
+
+async function updateEquipImage(input) {
+  const file = input.files[0]; if (!file || !_currentModalId) return;
+  resizeAndCropImage(file, 800, 560, async function(dataUrl) {
+    await DB.saveEquipImage(_currentModalId, dataUrl);
+    document.getElementById("modal-img-wrap").innerHTML =
+      `<img src="${dataUrl}" style="width:100%;height:220px;object-fit:cover;display:block;">`;
+    renderEquipment();
+  });
+}
+
+let _currentModalId = null;
+async function openEquipModal(id) {
+  const equip = _cachedEquip.find(e => e.id === id);
+  if (!equip) return;
+  _currentModalId = id;
+
+  // Extract manufacturer from notes field (stored as "Manufacturer: X | ...")
+  let mfr = "—";
+  if (equip.notes) {
+    const m = equip.notes.match(/Manufacturer:\s*([^|]+)/i);
+    if (m) mfr = m[1].trim();
+  }
+
+  document.getElementById("modal-name").textContent    = equip.name;
+  document.getElementById("modal-mfr").textContent     = mfr;
+  document.getElementById("modal-model").textContent   = equip.model  || "—";
+  document.getElementById("modal-serial").textContent  = equip.serial || "—";
+  document.getElementById("modal-barcode").textContent = equip.barcode|| "—";
+  document.getElementById("modal-dept").textContent    = equip.dept   || "—";
+  document.getElementById("modal-hosp").textContent    = equip.hospital|| "—";
+
+  // Service dates
+  document.getElementById("modal-last-service").value = equip.last_service || "";
+  document.getElementById("modal-next-service").value = equip.next_service || "";
+  document.getElementById("modal-dates-msg").style.display = "none";
+
+  // Status pill
+  const pillColors = {
+    "Operational":"#4ade80", "PM Due":"#FFC107", "PM Soon":"#FFC107",
+    "Under Repair":"#fb923c", "Fault Reported":"#f87171", "Decommissioned":"#9ca3af"
+  };
+  const st = equip.status || "Operational";
+  const col = pillColors[st] || "#fff";
+  document.getElementById("modal-status-pill").innerHTML =
+    `<span style="color:${col};font-weight:700;font-size:14px;">${st}</span>`;
+
+  // Set status select
+  const sel = document.getElementById("modal-status-select");
+  sel.value = st;
+  document.getElementById("modal-status-msg").style.display = "none";
+
+  // Image
+  const imgData = _cachedImages.find(i => i.equip_id === id);
+  document.getElementById("modal-img-wrap").innerHTML = imgData
+    ? `<img src="${imgData.data_url}" alt="${equip.name}" style="width:100%;height:220px;object-fit:cover;display:block;">`
+    : `<div class="no-img-lg"><i class="fa-solid fa-image"></i><span style="font-size:13px;color:rgba(255,255,255,0.3);">No image</span></div>`;
+
+  document.getElementById("equipModal").classList.add("show");
+}
+
+function closeEquipModal() { document.getElementById("equipModal").classList.remove("show"); _currentModalId = null; }
+document.getElementById("equipModal").addEventListener("click", function(e) { if (e.target === this) closeEquipModal(); });
+
+async function saveModalStatus() {
+  if (!_currentModalId) return;
+  const sel = document.getElementById("modal-status-select");
+  const newStatus = sel.value;
+  const msg = document.getElementById("modal-status-msg");
+  try {
+    await DB.updateEquipmentStatus(_currentModalId, newStatus);
+    const equip = _cachedEquip.find(e => e.id === _currentModalId);
+    if (equip) equip.status = newStatus;
+    const pillColors = { "Operational":"#4ade80","PM Due":"#FFC107","PM Soon":"#FFC107","Under Repair":"#fb923c","Fault Reported":"#f87171","Decommissioned":"#9ca3af" };
+    const col = pillColors[newStatus] || "#fff";
+    document.getElementById("modal-status-pill").innerHTML = `<span style="color:${col};font-weight:700;font-size:14px;">${newStatus}</span>`;
+    msg.style.display = "inline";
+    setTimeout(() => { msg.style.display = "none"; }, 2500);
+    renderEquipment();
+  } catch(e) { alert("Failed to update status: " + e.message); }
+}
+
+async function saveModalDates() {
+  if (!_currentModalId) return;
+  const lastSvc  = document.getElementById("modal-last-service").value;
+  const nextSvc  = document.getElementById("modal-next-service").value;
+  const msg      = document.getElementById("modal-dates-msg");
+  try {
+    await DB.updateEquipmentDates(_currentModalId, lastSvc, nextSvc);
+    // Update local cache
+    const equip = _cachedEquip.find(e => e.id === _currentModalId);
+    if (equip) { equip.last_service = lastSvc || null; equip.next_service = nextSvc || null; }
+    msg.style.display = "inline";
+    setTimeout(() => { msg.style.display = "none"; }, 2500);
+    renderEquipment();
+  } catch(e) { alert("Failed to save dates: " + e.message); }
+}
+
+async function editEquipStatus(id) {
+  const equip = _cachedEquip.find(e => e.id === id);
+  if (!equip) return;
+  const newStatus = prompt("Update status:\nOperational, PM Due, Under Repair, Fault Reported, Decommissioned", equip.status);
+  if (newStatus && newStatus.trim()) {
+    await DB.updateEquipmentStatus(id, newStatus.trim());
+    renderEquipment();
+  }
+}
+
+async function deleteEquip(id) {
+  if (!confirm("Delete this equipment record?")) return;
+  await DB.deleteEquipment(id);
+  renderEquipment();
+}
+
+/* ── ADD EQUIPMENT ── */
+document.getElementById("addForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById("ae-save-btn");
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+  try {
+    const name      = document.getElementById("ae-name").value;
+    const hospital  = document.getElementById("ae-hosp").value;
+    const dept      = document.getElementById("ae-dept").value;
+    const nextSvc   = document.getElementById("ae-next").value;
+    const lastSvc   = document.getElementById("ae-service").value;
+    const techAssign= document.getElementById("ae-tech").value;
+    let autoStatus  = document.getElementById("ae-status").value;
+    if (nextSvc) {
+      const daysUntil = Math.ceil((new Date(nextSvc) - new Date(today)) / (1000*60*60*24));
+      if (daysUntil < 0) autoStatus = "PM Due";
+      else if (daysUntil <= 30) autoStatus = "PM Soon";
+    }
+    const newEquip = await DB.addEquipment({
+      name, serial: document.getElementById("ae-serial").value,
+      model: document.getElementById("ae-model").value,
+      barcode: document.getElementById("ae-barcode").value,
+      hospital, dept, location: dept,
+      lastService: lastSvc || null, nextService: nextSvc || null,
+      status: autoStatus, assignedTo: techAssign,
+      notes: document.getElementById("ae-notes").value,
+      addedBy: _tech,
+    });
+
+    // Auto-create schedule entry
+    if (nextSvc && hospital && dept) {
+      const daysUntil = Math.ceil((new Date(nextSvc) - new Date(today)) / (1000*60*60*24));
+      await DB.addSchedule({
+        equipment: name, hospital, dept, location: dept,
+        type: "Preventive Maintenance", date: nextSvc,
+        lastService: lastSvc || null, technician: techAssign,
+        status: daysUntil < 0 ? "Overdue" : daysUntil <= 30 ? "Upcoming" : "On Track",
+        autoGenerated: true,
+      });
+    }
+
+    // Save image if provided
+    const imgThumb = document.getElementById("ae-img-thumb");
+    if (imgThumb.src && imgThumb.src !== window.location.href && newEquip) {
+      await DB.saveEquipImage(newEquip.id, imgThumb.src);
+    }
+
+    document.getElementById("add-ok").style.display = "block";
+    setTimeout(() => document.getElementById("add-ok").style.display = "none", 4000);
+    e.target.reset(); clearEquipImg();
+    if (_hosp) document.getElementById("ae-hosp").value = _hosp;
+    populateAeDeptDropdown();
+  } catch(err) {
+    document.getElementById("add-err-msg").textContent = err.message;
+    document.getElementById("add-err").style.display = "block";
+    setTimeout(() => document.getElementById("add-err").style.display = "none", 5000);
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Equipment';
+  }
+});
+
+/* ═══════════════════════════════════════════
+   FAULT REQUESTS
+═══════════════════════════════════════════ */
+async function renderFaults() {
+  const q = (document.getElementById("req-srch") || {}).value?.toLowerCase() || "";
+  try {
+    let rows = await DB.getFaultsForTech(_tech);
+    _cachedFaults = rows;
+    if (q) rows = rows.filter(f => (f.ref + f.hospital + (f.equipment_name||"") + f.status).toLowerCase().includes(q));
+    const tbody = document.getElementById("req-body");
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No fault requests yet.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(f => `<tr>
+      <td style="color:var(--accent);font-weight:600;">${f.ref}</td>
+      <td>${f.hospital}</td><td>${f.equipment_name||"—"}</td>
+      <td>${f.fault_type||"—"}</td><td>${statusPill(f.priority)}</td><td>${f.date||"—"}</td>
+      <td id="fs-${f.id}">${statusPill(f.status)}</td>
+      <td>
+        <button class="abtn ab-ok"   onclick="setFaultStatus('${f.id}','Accepted')">Accept</button>
+        <button class="abtn ab-no"   onclick="setFaultStatus('${f.id}','Rejected')">Reject</button>
+        <button class="abtn ab-edit" onclick="setFaultStatus('${f.id}','In Progress')">In Progress</button>
+        <button class="abtn ab-ok"   onclick="setFaultStatus('${f.id}','Completed')" style="background:#2e7d32;">Done</button>
+      </td>
+    </tr>`).join("");
+  } catch(e) { console.error(e); }
+}
+
+async function setFaultStatus(id, status) {
+  await DB.updateFaultStatus(id, status);
+  renderFaults();
+}
+
+/* ═══════════════════════════════════════════
+   ASSIGN TECHNICIANS
+═══════════════════════════════════════════ */
+async function renderAssign() {
+  try {
+    const faults = await DB.getFaultsForTech(_tech);
+    const open   = faults.filter(f => f.status !== "Completed" && f.status !== "Rejected");
+    const tbody  = document.getElementById("assign-body");
+    if (!open.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No open jobs.</td></tr>'; return; }
+    tbody.innerHTML = open.map(f => `<tr>
+      <td style="color:var(--accent);font-weight:600;">${f.ref}</td>
+      <td>${f.hospital}</td><td>${f.equipment_name||"—"}</td><td>Fault Repair</td>
+      <td><select class="asgn-sel" id="asgn-${f.id}">
+        <option value="${f.assigned_to||""}">${f.assigned_to||"-- Unassigned --"}</option>
+        <option>Lesley Green Thompson</option><option>Tinashe Nyakurimwa</option>
+        <option>Jonathan Mawadza</option><option>Nyaradzo Kamudende</option>
+        <option>Adonia Chitevere</option><option>Sam Maremera</option>
+      </select></td>
+      <td><button class="abtn ab-ok" onclick="saveAssign('${f.id}')">Save</button></td>
+    </tr>`).join("");
+  } catch(e) { console.error(e); }
+}
+
+async function saveAssign(id) {
+  const tech = document.getElementById("asgn-" + id).value;
+  await DB.assignFaultTechnician(id, tech);
+  alert("Technician assigned!");
+}
+
+/* ═══════════════════════════════════════════
+   MACHINE RECEIVAL
+═══════════════════════════════════════════ */
+document.getElementById("recvForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  try {
+    await DB.addReceival({
+      date:        document.getElementById("rv-date").value,
+      machineName: document.getElementById("rv-name").value,
+      model:       document.getElementById("rv-model").value,
+      serial:      document.getElementById("rv-serial").value,
+      hospital:    document.getElementById("rv-hosp").value,
+      dept:        document.getElementById("rv-dept").value,
+      fault:       document.getElementById("rv-fault").value,
+      handedBy:    document.getElementById("rv-handedby").value,
+      receivedBy:  document.getElementById("rv-recvby").value,
+      notes:       document.getElementById("rv-notes").value,
+      sop: {
+        type:    document.getElementById("rv-sop-type").value,
+        by:      document.getElementById("rv-sop-by").value,
+        steps:   document.getElementById("rv-sop-steps").value,
+        outcome: document.getElementById("rv-sop-outcome").value,
+        ref:     document.getElementById("rv-sop-ref").value,
+        remarks: document.getElementById("rv-sop-remarks").value,
+        date:    document.getElementById("rv-sop-date")?.value || "",
+      }
+    });
+    document.getElementById("rv-ok").style.display = "block";
+    setTimeout(() => document.getElementById("rv-ok").style.display = "none", 4000);
+    e.target.reset();
+    document.getElementById("rv-date").value = today;
+    buildSopChecklist();
+    renderReceival();
+  } catch(err) {
+    document.getElementById("rv-err").textContent = "Error: " + err.message;
+    document.getElementById("rv-err").style.display = "block";
+    setTimeout(() => document.getElementById("rv-err").style.display = "none", 5000);
+  }
+});
+
+async function renderReceival() {
+  const q = (document.getElementById("rv-srch") || {}).value?.toLowerCase() || "";
+  try {
+    let rows = await DB.getReceival();
+    _cachedReceival = rows;
+    if (q) rows = rows.filter(r => ((r.machine_name||"") + r.model + r.hospital).toLowerCase().includes(q));
+    const tbody = document.getElementById("rv-body");
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No receival records yet.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(r => {
+      const hasSop = r.sop && (r.sop.type || r.sop.steps);
+      return `<tr>
+        <td>${r.date||"—"}</td>
+        <td style="color:var(--accent);font-weight:600;">${r.machine_name||"—"}</td>
+        <td>${r.model||"—"}</td><td>${r.serial||"—"}</td><td>${r.hospital||"—"}</td>
+        <td>${r.received_by||"—"}</td><td>${statusPill(r.status)}</td>
+        <td>${hasSop ? `<button class="abtn ab-edit" onclick="toggleSOP('sop-${r.id}')" style="font-size:11px;">SOP</button>` : '<span style="font-size:11px;color:rgba(255,255,255,0.2);">No SOP</span>'}</td>
+        <td><button class="abtn ab-no" onclick="deleteReceival('${r.id}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>
+      ${hasSop ? `<tr id="sop-${r.id}" style="display:none;"><td colspan="9">
+        <div style="margin:8px 12px;padding:16px;background:rgba(79,195,247,0.04);border:1px solid rgba(79,195,247,0.12);border-radius:10px;">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;padding-bottom:10px;border-bottom:1px solid rgba(79,195,247,0.08);">
+            <span><strong style="color:var(--accent);">Type:</strong> ${r.sop.type||"—"}</span>
+            <span><strong style="color:var(--accent);">By:</strong> ${r.sop.by||"—"}</span>
+            <span><strong style="color:var(--accent);">Date:</strong> ${r.sop.date||r.date||"—"}</span>
+            <span><strong style="color:var(--accent);">Ref:</strong> ${r.sop.ref||"—"}</span>
+          </div>
+          ${(() => {
+            if (!r.sop.steps) return "";
+            const lines  = r.sop.steps.split("\n").filter(Boolean);
+            const total  = lines.length;
+            const yesC   = lines.filter(l => l.includes("→ YES")).length;
+            const noC    = lines.filter(l => l.includes("→ NO")).length;
+            const naC    = lines.filter(l => l.includes("→ N/A")).length;
+            const answrd = yesC + noC + naC;
+            const yesPct = answrd > 0 ? Math.round(yesC/answrd*100) : 0;
+            const noPct  = answrd > 0 ? Math.round(noC /answrd*100) : 0;
+            const naPct  = answrd > 0 ? Math.round(naC /answrd*100) : 0;
+            const score  = total  > 0 ? Math.round(yesC/total *100) : 0;
+            const scoreColor = score>=80?"#4FC3F7":score>=60?"#FFC107":"#e74c3c";
+            let vBg,vBorder,vIcon,vTitle,vSub,vColor;
+            if (answrd===total && noC===0){vBg="rgba(79,195,247,0.12)";vBorder="rgba(79,195,247,0.4)";vIcon="✅";vColor="#4FC3F7";vTitle="PROCEED — 100% compliance";vSub="All "+total+" checkpoints passed. Machine cleared for service.";}
+            else if(score>=80&&noC===0){vBg="rgba(79,195,247,0.10)";vBorder="rgba(79,195,247,0.3)";vIcon="✅";vColor="#4FC3F7";vTitle="PROCEED — "+score+"% compliance";vSub=yesC+" passed · "+naC+" N/A · Meets 80% threshold.";}
+            else if(score>=60&&noC<=2){vBg="rgba(255,193,7,0.10)";vBorder="rgba(255,193,7,0.35)";vIcon="⚠️";vColor="#FFC107";vTitle="PROCEED WITH CAUTION — "+score+"%";vSub=noC+" checkpoint"+(noC!==1?"s":"")+" failed. Use under supervision and address failures.";}
+            else{vBg="rgba(231,76,60,0.12)";vBorder="rgba(231,76,60,0.4)";vIcon="🚫";vColor="#e74c3c";vTitle="DO NOT PROCEED — "+score+"% only";vSub=noC+" critical failure"+(noC!==1?"s":"")+" found. Must NOT return to service. Escalate to Chief Engineer.";}
+            return `
+            <div style="margin-bottom:12px;padding:12px;background:rgba(0,0,0,0.25);border-radius:8px;">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;text-align:center;">
+                <div><div style="font-size:18px;font-weight:700;color:#fff;">${answrd}</div><div style="font-size:10px;color:rgba(255,255,255,0.3);">Answered</div></div>
+                <div><div style="font-size:18px;font-weight:700;color:#4FC3F7;">${yesC}</div><div style="font-size:10px;color:rgba(79,195,247,0.5);">Passed</div></div>
+                <div><div style="font-size:18px;font-weight:700;color:#e74c3c;">${noC}</div><div style="font-size:10px;color:rgba(231,76,60,0.5);">Failed</div></div>
+                <div><div style="font-size:18px;font-weight:700;color:${scoreColor};">${score}%</div><div style="font-size:10px;color:rgba(255,255,255,0.3);">Score</div></div>
+              </div>
+              <div style="height:10px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;display:flex;">
+                <div style="height:100%;width:${yesPct}%;background:#4FC3F7;"></div>
+                <div style="height:100%;width:${noPct}%;background:#e74c3c;"></div>
+                <div style="height:100%;width:${naPct}%;background:#FFC107;"></div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:5px;">
+                <span style="font-size:10px;color:#4FC3F7;">${yesPct}% YES</span>
+                <span style="font-size:10px;color:#e74c3c;">${noPct}% NO</span>
+                <span style="font-size:10px;color:#FFC107;">${naPct}% N/A</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:${vBg};border:1px solid ${vBorder};border-radius:8px;margin-bottom:12px;">
+              <span style="font-size:22px;flex-shrink:0;">${vIcon}</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:${vColor};">${vTitle}</div>
+                <div style="font-size:11px;color:${vColor};opacity:0.8;margin-top:2px;">${vSub}</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Checklist Breakdown</div>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              ${lines.map(line => {
+                const isYes=line.includes("→ YES"),isNo=line.includes("→ NO"),isNA=line.includes("→ N/A");
+                const col=isYes?"#4FC3F7":isNo?"#e74c3c":isNA?"#FFC107":"rgba(255,255,255,0.4)";
+                const ico=isYes?"fa-check":isNo?"fa-xmark":isNA?"fa-minus":"fa-question";
+                const lbl=isYes?"YES":isNo?"NO":isNA?"N/A":"—";
+                return `<div style="display:flex;align-items:center;gap:8px;padding:5px 10px;background:${isNo?"rgba(231,76,60,0.06)":"rgba(0,0,0,0.15)"};border:1px solid ${isNo?"rgba(231,76,60,0.15)":"transparent"};border-radius:6px;font-size:12px;color:rgba(255,255,255,0.65);">
+                  <i class="fa-solid ${ico}" style="color:${col};width:12px;flex-shrink:0;"></i>
+                  ${line.replace(/^\d+\.\s*/,"").replace(/→ (YES|NO|N\/A|—)$/,"").trim()}
+                  <span style="margin-left:auto;font-weight:700;color:${col};font-size:11px;">${lbl}</span>
+                </div>`;
+              }).join("")}
+            </div>`;
+          })()}
+          ${r.sop.remarks ? `<div style="margin-top:10px;padding:8px 12px;background:rgba(255,193,7,0.06);border:1px solid rgba(255,193,7,0.15);border-radius:6px;font-size:12px;color:rgba(255,193,7,0.85);">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right:6px;"></i>${r.sop.remarks}
+          </div>` : ""}
+        </div>
+      </td></tr>` : ""}`;
+    }).join("");
+  } catch(e) { console.error(e); }
+}
+
+function toggleSOP(id) { const r = document.getElementById(id); if (r) r.style.display = r.style.display==="none"?"table-row":"none"; }
+
+async function deleteReceival(id) {
+  if (!confirm("Delete this record?")) return;
+  await DB.deleteReceival(id);
+  renderReceival();
+}
+
+/* ═══════════════════════════════════════════
+   MACHINE COLLECTION
+═══════════════════════════════════════════ */
+document.getElementById("collForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  try {
+    await DB.addCollection({
+      date: document.getElementById("cl-date").value,
+      model: document.getElementById("cl-model").value,
+      serial: document.getElementById("cl-serial").value,
+      hospital: document.getElementById("cl-hosp").value,
+      summary: document.getElementById("cl-summary").value,
+      condition: document.getElementById("cl-cond").value,
+      handedBy: document.getElementById("cl-handedby").value,
+      receivedBy: document.getElementById("cl-recvby").value,
+      notes: document.getElementById("cl-notes").value,
+    });
+    document.getElementById("cl-ok").style.display = "block";
+    setTimeout(() => document.getElementById("cl-ok").style.display = "none", 4000);
+    e.target.reset(); document.getElementById("cl-date").value = today;
+    renderCollection();
+  } catch(err) { document.getElementById("cl-err").textContent = err.message; document.getElementById("cl-err").style.display = "block"; }
+});
+
+async function renderCollection() {
+  const q = (document.getElementById("cl-srch") || {}).value?.toLowerCase() || "";
+  try {
+    let rows = await DB.getCollection();
+    if (q) rows = rows.filter(r => (r.model + r.hospital + (r.condition||"")).toLowerCase().includes(q));
+    const tbody = document.getElementById("cl-body");
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No collection records yet.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td>${r.date||"—"}</td><td>${r.model||"—"}</td><td>${r.serial||"—"}</td><td>${r.hospital||"—"}</td>
+      <td>${r.handed_by||"—"}</td><td>${r.received_by||"—"}</td><td>${statusPill(r.condition?.split("—")[0]?.trim()||r.condition)}</td>
+      <td><button class="abtn ab-no" onclick="deleteCollection('${r.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`).join("");
+  } catch(e) { console.error(e); }
+}
+
+async function deleteCollection(id) {
+  if (!confirm("Delete this record?")) return;
+  await DB.deleteCollection(id); renderCollection();
+}
+
+/* ═══════════════════════════════════════════
+   INVENTORY
+═══════════════════════════════════════════ */
+document.getElementById("stockForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  try {
+    await DB.addInventory({
+      date:       document.getElementById("sk-date").value,
+      hospital:   document.getElementById("sk-hosp").value,
+      dept:       document.getElementById("sk-dept").value,
+      item:       document.getElementById("sk-item").value,
+      qty:        document.getElementById("sk-qty").value,
+      issuedBy:   document.getElementById("sk-issuedby").value,
+      receivedBy: document.getElementById("sk-recvby").value,
+      notes:      document.getElementById("sk-notes").value,
+    });
+    document.getElementById("sk-ok").style.display = "block";
+    setTimeout(() => document.getElementById("sk-ok").style.display = "none", 4000);
+    e.target.reset(); document.getElementById("sk-date").value = today;
+    renderInventory();
+  } catch(err) { document.getElementById("sk-err").textContent = err.message; document.getElementById("sk-err").style.display = "block"; }
+});
+
+async function renderInventory() {
+  const q = (document.getElementById("sk-srch") || {}).value?.toLowerCase() || "";
+  try {
+    let rows = await DB.getInventory();
+    const items = ["BP Cuffs","Suction Bottles","ECG Leads","Batteries","Laryngoscopes","Suction Pipes","Paint"];
+    const stats = document.getElementById("sk-stats");
+    stats.innerHTML = items.map(item => {
+      const total = rows.filter(r => r.item === item).reduce((s,r) => s + Number(r.qty), 0);
+      return total > 0 ? `<div class="stat-card"><div class="si"><i class="fa-solid fa-box"></i></div><div class="sv">${total}</div><div class="sl">${item}</div></div>` : "";
+    }).join("");
+    if (q) rows = rows.filter(r => (r.item + r.hospital + (r.issued_by||"")).toLowerCase().includes(q));
+    const tbody = document.getElementById("sk-body");
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No inventory records yet.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td>${r.date||"—"}</td><td>${r.item}</td><td>${r.qty}</td><td>${r.hospital||"—"}</td>
+      <td><span style="font-size:11px;color:var(--accent);">${r.dept||"—"}</span></td>
+      <td>${r.issued_by||"—"}</td><td>${r.received_by||"—"}</td>
+      <td><button class="abtn ab-no" onclick="deleteInventory('${r.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`).join("");
+  } catch(e) { console.error(e); }
+}
+
+async function deleteInventory(id) {
+  if (!confirm("Delete this record?")) return;
+  await DB.deleteInventory(id); renderInventory();
+}
+
+/* ═══════════════════════════════════════════
+   ALL HOSPITALS
+═══════════════════════════════════════════ */
+async function renderHospitals() {
+  const grid = document.getElementById("hosp-grid");
+  grid.innerHTML = '<div style="padding:20px;color:var(--muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>';
+  try {
+    const alloc = await DB.getAllocationForTech(_tech);
+    const myHospitals = alloc ? alloc.hospitals : [];
+    const myDepts     = alloc ? alloc.departments : [];
+    const [equip, faults] = await Promise.all([DB.getEquipment(), DB.getFaults()]);
+    const CHINHOYI = "Chinhoyi Hospital";
+
+    grid.innerHTML = myHospitals.map(h => {
+      const isChinhoyi = h === CHINHOYI;
+      const he = equip.filter(e => e.hospital === h && (isChinhoyi ? myDepts.some(d => d.toLowerCase() === (e.dept||"").toLowerCase()) : true));
+      const hf = faults.filter(f => f.hospital === h && f.status === "Pending" && (isChinhoyi ? myDepts.some(d => d.toLowerCase() === (f.department||"").toLowerCase()) : true));
+      const dot = hf.length > 1 ? "hd-red" : hf.length > 0 ? "hd-amber" : "hd-green";
+      return `<div class="hosp-card">
+        <div class="hname"><span class="hdot ${dot}"></span>${h}${isChinhoyi?` <span style="font-size:10px;color:rgba(79,195,247,0.5);font-weight:400;">(shared)</span>`:""}</div>
+        <div class="hstat">${he.length} equipment · ${hf.length} pending fault${hf.length!==1?"s":""}</div>
+        ${isChinhoyi ? `<div style="font-size:10px;color:rgba(79,195,247,0.4);margin-top:4px;">Depts: ${myDepts.join(", ")}</div>` : ""}
+      </div>`;
+    }).join("") || '<div style="padding:20px;color:var(--muted);font-size:13px;">No hospitals assigned yet.</div>';
+  } catch(e) { grid.innerHTML = `<div style="color:#e74c3c;padding:20px;">Error: ${e.message}</div>`; }
+}
+
+/* ═══════════════════════════════════════════
+   MAINTENANCE SCHEDULE
+═══════════════════════════════════════════ */
+document.getElementById("schedForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  try {
+    await DB.addSchedule({
+      equipment:  document.getElementById("sc-equip").value,
+      hospital:   document.getElementById("sc-hosp").value,
+      type:       document.getElementById("sc-type").value,
+      date:       document.getElementById("sc-date").value,
+      technician: document.getElementById("sc-tech").value,
+      status:     document.getElementById("sc-status").value,
+    });
+    document.getElementById("sc-ok").style.display = "block";
+    setTimeout(() => document.getElementById("sc-ok").style.display = "none", 4000);
+    e.target.reset(); renderSchedule();
+  } catch(err) { document.getElementById("sc-err").textContent = err.message; document.getElementById("sc-err").style.display = "block"; }
+});
+
+async function renderSchedule() {
+  const q = (document.getElementById("sc-srch") || {}).value?.toLowerCase() || "";
+  try {
+    let rows = await DB.getScheduleForTech(_tech);
+    if (q) rows = rows.filter(s => (s.equipment + s.hospital + (s.type||"") + (s.status||"")).toLowerCase().includes(q));
+    const tbody = document.getElementById("sc-body");
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,0.3);padding:20px;">No schedule entries yet.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(s => `<tr>
+      <td>${s.equipment}</td><td>${s.hospital}</td><td>${s.type||"—"}</td><td>${s.date||"—"}</td>
+      <td>${s.technician||"—"}</td><td>${statusPill(s.status)}</td>
+      <td><button class="abtn ab-no" onclick="deleteSchedule('${s.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`).join("");
+  } catch(e) { console.error(e); }
+}
+
+async function deleteSchedule(id) {
+  if (!confirm("Delete schedule entry?")) return;
+  await DB.deleteSchedule(id); renderSchedule();
+}
+
+/* ═══════════════════════════════════════════
+   MANUALS
+═══════════════════════════════════════════ */
+async function renderManuals() {
+  const manuals = await DB.getManuals();
+  const grid    = document.getElementById("manuals-grid");
+  const empty   = document.getElementById("mn-empty");
+  if (!manuals.length) { grid.innerHTML = ""; empty.style.display = "block"; return; }
+  empty.style.display = "none";
+  grid.innerHTML = manuals.map(m => `
+    <div class="man-card" data-name="${(m.equip+" "+m.brand).toLowerCase()}">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:40px;height:40px;border-radius:8px;background:rgba(231,76,60,0.15);border:1px solid rgba(231,76,60,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fa-solid fa-file-pdf" style="color:#e74c3c;font-size:18px;"></i>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#fff;">${m.equip}</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.45);">${m.brand||""}</div>
+          <div style="font-size:10px;color:rgba(79,195,247,0.6);">${m.filename||""}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="abtn ab-edit" style="flex:1;" onclick="viewManual('${m.id}','${m.equip} — ${m.brand}')">
+          <i class="fa-solid fa-eye"></i> View
+        </button>
+        <button class="abtn ab-no" style="padding:5px 10px;" onclick="deleteManual('${m.id}')">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+    </div>`).join("");
+}
+
+function manualFileChosen(input) {
+  document.getElementById("mn-file-label").textContent = input.files[0] ? input.files[0].name : "Choose PDF...";
+}
+
+async function addManual() {
+  const equip = document.getElementById("mn-equip").value;
+  const brand = document.getElementById("mn-brand").value.trim();
+  const input = document.getElementById("mn-file-input");
+  const file  = input.files[0];
+  if (!equip || !brand || !file) return alert("Please fill all fields and choose a PDF");
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    await DB.addManual({ equip, brand, filename: file.name, data: ev.target.result });
+    document.getElementById("mn-ok").style.display = "block";
+    setTimeout(() => document.getElementById("mn-ok").style.display = "none", 4000);
+    document.getElementById("mn-equip").value = "";
+    document.getElementById("mn-brand").value = "";
+    input.value = "";
+    document.getElementById("mn-file-label").textContent = "Choose PDF...";
+    renderManuals();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function viewManual(id, title) {
+  const manuals = await DB.getManuals();
+  const m = manuals.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById("pdfViewerTitle").textContent = title;
+  document.getElementById("pdfViewerFrame").src = m.data;
+  document.getElementById("pdfViewerModal").style.display = "flex";
+}
+
+async function deleteManual(id) {
+  if (!confirm("Delete this manual?")) return;
+  await DB.deleteManual(id); renderManuals();
+}
+
+function filterManuals(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll(".man-card").forEach(c => { c.style.display = c.dataset.name.includes(q) ? "" : "none"; });
+}
+
+function closePdfViewer() {
+  document.getElementById("pdfViewerModal").style.display = "none";
+  document.getElementById("pdfViewerFrame").src = "";
+}
+document.getElementById("pdfViewerModal").addEventListener("click", function(e) { if (e.target === this) closePdfViewer(); });
+
+/* ═══════════════════════════════════════════
+   SOP YES/NO CHECKLIST
+═══════════════════════════════════════════ */
+const SOP_QUESTIONS = [
+  { id:"q_power_cable",    text:"Is there a power cable present and intact?" },
+  { id:"q_power_on",       text:"Does the equipment power on correctly?" },
+  { id:"q_display",        text:"Is the display/screen functioning properly?" },
+  { id:"q_alarms",         text:"Are alarms and alerts functional?" },
+  { id:"q_accessories",    text:"Are all accessories and probes present?" },
+  { id:"q_physical_damage",text:"Is the equipment free from physical damage?" },
+  { id:"q_calibration",    text:"Is calibration current and within tolerance?" },
+  { id:"q_cleaning",       text:"Has the equipment been cleaned and disinfected?" },
+  { id:"q_battery",        text:"Is the battery charged and holding charge?" },
+  { id:"q_filters",        text:"Are filters clean and not due for replacement?" },
+  { id:"q_labels",         text:"Are all labels, serial numbers and barcodes visible?" },
+  { id:"q_user_manual",    text:"Is the user manual present with the equipment?" },
+  { id:"q_safety_test",    text:"Has electrical safety testing been performed?" },
+  { id:"q_grounding",      text:"Is the equipment properly grounded?" },
+  { id:"q_software",       text:"Is the software / firmware up to date?" },
+  { id:"q_consumables",    text:"Are consumables (paper, electrodes, etc.) stocked?" },
+];
+
+function buildSopChecklist() {
+  const wrap = document.getElementById("sop-checklist");
+  if (!wrap) return;
+  wrap.innerHTML = SOP_QUESTIONS.map((q, i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 14px;
+      background:rgba(0,0,0,0.25);border:1px solid rgba(79,195,247,0.08);border-radius:8px;
+      font-size:13px;color:rgba(255,255,255,0.75);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:22px;height:22px;border-radius:50%;background:rgba(79,195,247,0.1);
+          border:1px solid rgba(79,195,247,0.2);display:inline-flex;align-items:center;justify-content:center;
+          font-size:10px;font-weight:700;color:var(--accent);flex-shrink:0;">${i+1}</span>
+        ${q.text}
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <label style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;
+          border:1px solid rgba(79,195,247,0.2);cursor:pointer;font-size:12px;font-weight:600;
+          background:rgba(79,195,247,0.06);color:rgba(255,255,255,0.5);transition:all 0.15s;"
+          id="lbl-yes-${q.id}">
+          <input type="radio" name="${q.id}" value="YES" style="display:none;" onchange="sopChecklistChanged()">
+          <i class="fa-solid fa-check" style="font-size:11px;"></i> YES
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;
+          border:1px solid rgba(231,76,60,0.2);cursor:pointer;font-size:12px;font-weight:600;
+          background:rgba(231,76,60,0.06);color:rgba(255,255,255,0.5);transition:all 0.15s;"
+          id="lbl-no-${q.id}">
+          <input type="radio" name="${q.id}" value="NO"  style="display:none;" onchange="sopChecklistChanged()">
+          <i class="fa-solid fa-xmark" style="font-size:11px;"></i> NO
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;
+          border:1px solid rgba(255,193,7,0.2);cursor:pointer;font-size:12px;font-weight:600;
+          background:rgba(255,193,7,0.06);color:rgba(255,255,255,0.5);transition:all 0.15s;"
+          id="lbl-na-${q.id}">
+          <input type="radio" name="${q.id}" value="N/A" style="display:none;" onchange="sopChecklistChanged()">
+          N/A
+        </label>
+      </div>
+    </div>`).join("");
+}
+
+function sopChecklistChanged() {
+  let yes=0, no=0, na=0, unanswered=0;
+
+  SOP_QUESTIONS.forEach(q => {
+    const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+    if (!sel) { unanswered++; }
+    else if (sel.value === "YES") yes++;
+    else if (sel.value === "NO")  no++;
+    else na++;
+
+    // Highlight selected label buttons
+    ["YES","NO","N/A"].forEach(v => {
+      const key = v === "YES" ? "yes" : v === "NO" ? "no" : "na";
+      const lbl = document.getElementById(`lbl-${key}-${q.id}`);
+      if (!lbl) return;
+      const isSelected = sel && sel.value === v;
+      if (v === "YES") { lbl.style.background = isSelected?"rgba(79,195,247,0.2)":"rgba(79,195,247,0.06)"; lbl.style.color = isSelected?"#4FC3F7":"rgba(255,255,255,0.5)"; lbl.style.borderColor = isSelected?"rgba(79,195,247,0.5)":"rgba(79,195,247,0.2)"; }
+      if (v === "NO")  { lbl.style.background = isSelected?"rgba(231,76,60,0.2)":"rgba(231,76,60,0.06)"; lbl.style.color = isSelected?"#e74c3c":"rgba(255,255,255,0.5)"; lbl.style.borderColor = isSelected?"rgba(231,76,60,0.5)":"rgba(231,76,60,0.2)"; }
+      if (v === "N/A") { lbl.style.background = isSelected?"rgba(255,193,7,0.2)":"rgba(255,193,7,0.06)"; lbl.style.color = isSelected?"#FFC107":"rgba(255,255,255,0.5)"; lbl.style.borderColor = isSelected?"rgba(255,193,7,0.5)":"rgba(255,193,7,0.2)"; }
+    });
+  });
+
+  const total      = SOP_QUESTIONS.length;
+  const answered   = yes + no + na;
+  const yesOfTotal = Math.round((yes / total) * 100);          // YES as % of ALL questions
+  const yesPct     = answered > 0 ? Math.round((yes / answered) * 100) : 0;  // YES as % of answered
+  const noPct      = answered > 0 ? Math.round((no  / answered) * 100) : 0;
+  const naPct      = answered > 0 ? Math.round((na  / answered) * 100) : 0;
+  const progressPct= Math.round((answered / total) * 100);
+
+  // Update stat counters
+  document.getElementById("sop-stat-answered").textContent = answered;
+  document.getElementById("sop-stat-yes").textContent      = yes;
+  document.getElementById("sop-stat-no").textContent       = no;
+  document.getElementById("sop-stat-pct").textContent      = answered > 0 ? yesPct + "%" : "—";
+
+  // Progress bar (how many answered out of total)
+  document.getElementById("sop-progress-fill").style.width = progressPct + "%";
+  document.getElementById("sop-progress-fill").style.background =
+    progressPct === 100 ? "#4FC3F7" : "var(--accent)";
+  document.getElementById("sop-progress-label").textContent = `${answered} / ${total} answered`;
+
+  // Score bar (YES / NO / N/A breakdown)
+  document.getElementById("sop-bar-yes").style.width = yesPct + "%";
+  document.getElementById("sop-bar-no").style.width  = noPct  + "%";
+  document.getElementById("sop-bar-na").style.width  = naPct  + "%";
+  document.getElementById("sop-score-label").textContent =
+    answered > 0 ? `${yesPct}% compliant (${yes} pass / ${no} fail / ${na} N/A)` : "—";
+
+  // ── VERDICT ──────────────────────────────────────────────────────────
+  // Only show verdict once at least 50% of questions are answered
+  const verdictEl    = document.getElementById("sop-verdict");
+  const verdictIcon  = document.getElementById("sop-verdict-icon");
+  const verdictTitle = document.getElementById("sop-verdict-title");
+  const verdictSub   = document.getElementById("sop-verdict-sub");
+
+  if (answered < Math.ceil(total * 0.5)) {
+    // Not enough answered yet — hide verdict
+    verdictEl.style.display = "none";
+  } else {
+    verdictEl.style.display = "flex";
+
+    // Score is YES out of all total questions (not just answered)
+    // Rationale: unanswered = unknown = should count against proceeding
+    if (answered === total && no === 0) {
+      // ALL answered, zero failures — PROCEED
+      verdictEl.style.background  = "rgba(79,195,247,0.12)";
+      verdictEl.style.border      = "1px solid rgba(79,195,247,0.4)";
+      verdictIcon.textContent     = "✅";
+      verdictTitle.style.color    = "#4FC3F7";
+      verdictTitle.textContent    = "PROCEED — Equipment cleared for service";
+      verdictSub.style.color      = "rgba(79,195,247,0.75)";
+      verdictSub.textContent      = `100% compliance · All ${total} checkpoints passed · Machine is safe to return to department.`;
+
+    } else if (yesOfTotal >= 80 && no === 0) {
+      // ≥80% YES, zero NO (some N/A) — PROCEED
+      verdictEl.style.background  = "rgba(79,195,247,0.10)";
+      verdictEl.style.border      = "1px solid rgba(79,195,247,0.3)";
+      verdictIcon.textContent     = "✅";
+      verdictTitle.style.color    = "#4FC3F7";
+      verdictTitle.textContent    = `PROCEED — ${yesOfTotal}% compliance achieved`;
+      verdictSub.style.color      = "rgba(79,195,247,0.75)";
+      verdictSub.textContent      = `${yes} checkpoints passed · ${na} marked N/A · Machine meets minimum 80% threshold for safe release.`;
+
+    } else if (yesOfTotal >= 60 && no <= 2) {
+      // 60–79% or 1–2 failures — PROCEED WITH CAUTION
+      verdictEl.style.background  = "rgba(255,193,7,0.10)";
+      verdictEl.style.border      = "1px solid rgba(255,193,7,0.35)";
+      verdictIcon.textContent     = "⚠️";
+      verdictTitle.style.color    = "#FFC107";
+      verdictTitle.textContent    = `PROCEED WITH CAUTION — ${yesOfTotal}% compliance`;
+      verdictSub.style.color      = "rgba(255,193,7,0.8)";
+      verdictSub.textContent      = `${no} checkpoint${no!==1?"s":""} failed. Machine may be used under supervision. Address failed items promptly and re-inspect.`;
+
+    } else {
+      // <60% or >2 failures — DO NOT PROCEED
+      verdictEl.style.background  = "rgba(231,76,60,0.12)";
+      verdictEl.style.border      = "1px solid rgba(231,76,60,0.4)";
+      verdictIcon.textContent     = "🚫";
+      verdictTitle.style.color    = "#e74c3c";
+      verdictTitle.textContent    = `DO NOT PROCEED — ${yesOfTotal}% compliance only`;
+      verdictSub.style.color      = "rgba(231,76,60,0.8)";
+      verdictSub.textContent      = `${no} critical checkpoint${no!==1?"s":""} failed. Equipment must NOT be returned to service until all failures are resolved. Escalate to Chief Engineer.`;
+    }
+  }
+
+  // ── Determine text outcome for saving ──
+  let outcome = "";
+  if (answered === 0) {
+    outcome = "—";
+  } else if (answered === total && no === 0) {
+    outcome = `PASS — ${yesOfTotal}% (${yes}/${total} checkpoints)`;
+  } else if (yesOfTotal >= 80 && no === 0) {
+    outcome = `PASS — ${yesOfTotal}% (${yes} pass, ${na} N/A)`;
+  } else if (yesOfTotal >= 60 && no <= 2) {
+    outcome = `PARTIAL — ${yesOfTotal}% (${no} fail${no!==1?"s":""})`;
+  } else if (answered < total) {
+    outcome = `IN PROGRESS — ${progressPct}% answered, ${yesOfTotal}% compliant`;
+  } else {
+    outcome = `FAIL — ${yesOfTotal}% only (${no} checkpoint${no!==1?"s":""} failed)`;
+  }
+
+  // Build steps string and update hidden fields
+  const stepsText = SOP_QUESTIONS.map((q, i) => {
+    const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+    return `${i+1}. ${q.text} → ${sel ? sel.value : "—"}`;
+  }).join("\n");
+
+  document.getElementById("rv-sop-steps").value   = stepsText;
+  document.getElementById("rv-sop-outcome").value = outcome;
+}
+
+/* ── Init ── */
+["rv-date","cl-date","sk-date"].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+if (_hosp) { const h = document.getElementById("ae-hosp"); if (h) h.value = _hosp; }
+document.getElementById("rv-sop-date") && (document.getElementById("rv-sop-date").value = today);
+populateAeDeptDropdown();
+buildSopChecklist();
+renderOverview();
+
+// Load allocation and show hospitals in sidebar footer
+(async () => {
+  const alloc = await DB.getAllocationForTech(_tech);
+  if (alloc) {
+    const hospList = alloc.hospitals || [];
+    const hospEl = document.getElementById("sb-hosp");
+    if (hospEl) hospEl.innerHTML = hospList.map(h =>
+      `<span style="display:inline-block;padding:2px 7px;margin:2px 2px 0 0;border-radius:4px;background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.2);font-size:10px;color:var(--accent);">${h}</span>`
+    ).join("");
+  }
+})();
+
+/* ═══════════════════════════════════════════
+   WORK PLAN — ENGINEER UPLOAD
+═══════════════════════════════════════════ */
+const WP_URL  = "https://eyglitqkxwdkutsteojh.supabase.co/rest/v1/work_plans";
+const WP_KEY  = "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK";
+let _wpFileData = null;
+let _wpFileName = null;
+
+async function loadMyWorkPlan() {
+  try {
+    const r = await fetch(`${WP_URL}?technician=eq.${encodeURIComponent(_tech||"")}`, {
+      headers: { apikey: WP_KEY, Authorization: `Bearer ${WP_KEY}` }
+    });
+    const rows = await r.json();
+    if (rows && rows.length && rows[0].file_data) {
+      const row = rows[0];
+      document.getElementById("wp-current").style.display = "flex";
+      document.getElementById("wp-current-name").textContent = row.filename || "work_plan.pdf";
+      document.getElementById("wp-current-date").textContent = "Uploaded: " + new Date(row.updated_at).toLocaleDateString("en-GB", {day:"2-digit",month:"short",year:"numeric"});
+    }
+  } catch(e) { console.error("loadMyWorkPlan:", e); }
+}
+
+function handleWpDrop(e) {
+  e.preventDefault();
+  document.getElementById("wp-upload-area").style.borderColor = "rgba(167,139,250,0.3)";
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === "application/pdf") processWpFile(file);
+}
+
+function handleWpSelect(input) {
+  const file = input.files[0];
+  if (file) processWpFile(file);
+}
+
+function processWpFile(file) {
+  _wpFileName = file.name;
+  const fnEl = document.getElementById("wp-filename");
+  const fnText = document.getElementById("wp-fname-text");
+  if (fnText) fnText.textContent = file.name;
+  else fnEl.textContent = "📄 " + file.name;
+  fnEl.style.display = "block";
+  // Reset upload area style
+  const area = document.getElementById("wp-upload-area");
+  if (area) { area.style.borderColor = "#a78bfa"; area.style.background = "rgba(167,139,250,0.05)"; }
+  const btn = document.getElementById("wp-save-btn");
+  btn.disabled = true; btn.style.opacity = "0.4";
+  document.getElementById("wp-status").textContent = "Reading file...";
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    _wpFileData = ev.target.result.split(",")[1]; // base64 only
+    btn.disabled = false; btn.style.opacity = "1";
+    document.getElementById("wp-status").textContent = "Ready to upload.";
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveWorkPlan() {
+  if (!_wpFileData) return;
+  const btn = document.getElementById("wp-save-btn");
+  const statusEl = document.getElementById("wp-status");
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
+  statusEl.textContent = "";
+
+  const payload = {
+    technician: _tech || "Unknown",
+    filename: _wpFileName,
+    file_data: _wpFileData,
+    uploaded_by: _tech || "Unknown",
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    // Upsert — update if exists, insert if not
+    const r = await fetch(WP_URL, {
+      method: "POST",
+      headers: {
+        apikey: WP_KEY, Authorization: `Bearer ${WP_KEY}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (r.ok || r.status === 201) {
+      statusEl.innerHTML = '<span style="color:#4ade80;"><i class="fa-solid fa-circle-check"></i> Work plan uploaded successfully! The Chief Engineer can now view it.</span>';
+      document.getElementById("wp-current").style.display = "flex";
+      document.getElementById("wp-current-name").textContent = _wpFileName;
+      document.getElementById("wp-current-date").textContent = "Uploaded: " + new Date().toLocaleDateString("en-GB", {day:"2-digit",month:"short",year:"numeric"});
+      const fnEl = document.getElementById("wp-filename");
+      if (fnEl) fnEl.style.display = "none";
+      const area = document.getElementById("wp-upload-area");
+      if (area) { area.style.borderColor = "rgba(167,139,250,0.3)"; area.style.background = ""; }
+      _wpFileData = null; _wpFileName = null;
+      document.getElementById("wp-file-input").value = "";
+    } else {
+      const err = await r.json();
+      statusEl.innerHTML = `<span style="color:#f87171;"><i class="fa-solid fa-circle-xmark"></i> Upload failed: ${err.message||r.status}</span>`;
+    }
+  } catch(e) {
+    statusEl.innerHTML = `<span style="color:#f87171;"><i class="fa-solid fa-circle-xmark"></i> Error: ${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload to Chief Dashboard';
+  }
+}
+
+function viewMyWorkPlan() {
+  // Re-fetch and display in new tab
+  fetch(`${WP_URL}?technician=eq.${encodeURIComponent(_tech||"")}`, {
+    headers: { apikey: WP_KEY, Authorization: `Bearer ${WP_KEY}` }
+  })
+  .then(r => r.json())
+  .then(rows => {
+    if (rows && rows.length && rows[0].file_data) {
+      const byteChars = atob(rows[0].file_data);
+      const bytes = new Uint8Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) bytes[i] = byteChars.charCodeAt(i);
+      const blob = new Blob([bytes], {type:"application/pdf"});
+      window.open(URL.createObjectURL(blob), "_blank");
+    }
+  });
+}
+
+async function deleteMyWorkPlan() {
+  if (!confirm("Remove your work plan? The Chief Engineer will no longer be able to view it.")) return;
+  await fetch(`${WP_URL}?technician=eq.${encodeURIComponent(_tech||"")}`, {
+    method: "DELETE",
+    headers: { apikey: WP_KEY, Authorization: `Bearer ${WP_KEY}` }
+  });
+  document.getElementById("wp-current").style.display = "none";
+  const fnEl = document.getElementById("wp-filename");
+  if (fnEl) fnEl.style.display = "none";
+  document.getElementById("wp-status").innerHTML = '<span style="color:rgba(255,255,255,0.4);">Work plan removed.</span>';
+  _wpFileData = null; _wpFileName = null;
+}
+
+function logout() {
+  const _lc = supabase.createClient(
+    "https://eyglitqkxwdkutsteojh.supabase.co",
+    "sb_publishable__AODSxzRQ3IfE4-fHoobzg_kVJC_WnK",
+    { auth:{ storage:sessionStorage }}
+  );
+  _lc.auth.signOut().finally(() => { sessionStorage.clear(); window.location.href = "index.html"; });
+}
+</script>
+</body>
+</html>
